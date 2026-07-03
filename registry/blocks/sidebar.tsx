@@ -279,17 +279,26 @@ export function SidebarNav({
   const { isOpen } = useSidebar()
   const [drilledGroup, setDrilledGroup] = useState<number | null>(null)
   const [exitingGroup, setExitingGroup] = useState<number | null>(null)
+  const [userInteracted, setUserInteracted] = useState(false)
   const isCollapsed = !isOpen
+
+  useEffect(() => {
+    if (userInteracted || !activeHref) return
+    const index = groups.findIndex((group) => groupContainsActive(group, activeHref))
+    setDrilledGroup((current) => (index === -1 ? current : index))
+  }, [activeHref, groups, userInteracted])
 
   const handleDrillIn = (index: number) => {
     setExitingGroup(null)
     setDrilledGroup(index)
+    setUserInteracted(true)
   }
 
   const handleBack = () => {
     if (drilledGroup === null) return
     setExitingGroup(drilledGroup)
     setDrilledGroup(null)
+    setUserInteracted(true)
   }
 
   const handleTransitionEnd = () => {
@@ -480,6 +489,15 @@ function isItemActive(item: NavigationItem, activeHref: string): boolean {
     return nextChar === "/" || nextChar === "?" || nextChar === ""
   }
   return false
+}
+
+function itemContainsActive(item: NavigationItem, activeHref: string): boolean {
+  if (isItemActive(item, activeHref)) return true
+  return (item.children ?? []).some((child) => itemContainsActive(child, activeHref))
+}
+
+function groupContainsActive(group: NavigationGroup, activeHref: string): boolean {
+  return group.items.some((item) => itemContainsActive(item, activeHref))
 }
 
 function SidebarItem({
