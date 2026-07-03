@@ -96,7 +96,8 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 | `chat-message-row` | Shared chat row shell aligning avatar/header/content/footer | Framework-agnostic — map any message type to it. Depends on `message`. |
 | `page-layout` | `PageLayout`, `PageHeader` (with back button), `PageSection`, `PageContent` | Router-agnostic. Depends on `button`. Use for consistent page structure. |
 | `thinking-display` | Collapsible AI reasoning panel | Streaming-aware auto-open/collapse, shimmer label, scroll fade, copy button. Depends on `copy-button`, `text-shimmer`. |
-| `sidebar` | Full app sidebar: provider + collapsible shell + header/nav/footer + mobile sheet + toggle | Uses plain `<a>` — swap for your router's `Link`. Wire `groups` + `activeHref` to `SidebarNav`, `user` + `menuItems` + `onLogout` to `SidebarFooter`. |
+| `sidebar` | Full app sidebar: provider + collapsible shell + header/nav/footer + mobile sheet + toggle | Uses plain `<a>` — swap for your router's `Link`. Wire `groups` + `activeHref` to `SidebarNav`, `user` (+ `avatarUrl`) + `menuItems` + `onLogout` + `notifications` to `SidebarFooter`. Footer is a user pill (avatar + more-dots affordance) with an optional notifications bell. Pass a `notificationsNode` to `SidebarFooter` to drop in a richer bell (e.g. the `notifications` block's `NotificationBell`) without coupling the sidebar to a specific implementation. |
+| `notifications` | Notifications system: `NotificationBell` (popover trigger + unread badge + new-notification ping), `NotificationCenter` (grouped Today/Yesterday/Earlier list + mark-all-as-read), `NotificationItem`, `NotificationEmpty`, helpers | Framework-agnostic and data-driven — pass `notifications` + `unreadCount` + `onMarkAsRead` / `onMarkAllAsRead` via props (no router/react-query/date-fns coupling). Map your API response onto `NotificationItemData`. The compact `icon` variant is styled to match the `sidebar` footer bell — drop it straight into `SidebarFooter.notificationsNode`. Depends on `badge`, `button`, `icon-wrapper`, `popover`, `skeleton`. |
 | `model-card` | Card for an AI model with auto-derived gradient background | Generic — pass badges/metadata/features/footer as ReactNode. Color via `model-colors` or override. Depends on `card`, `model-colors`. |
 | `model-select` | Model picker: popover list, keyboard nav, favorites (localStorage), optional details panel | Generic — uses `ModelOption` (not a domain type). Depends on `badge`, `button`, `label`, `popover`, `tooltip`, `model-colors`. |
 | `upload-dropzone` | Drag & drop file zone with click-to-select | Drag-counter avoids flicker. `compact` / `prominent` variants. Depends on `icon-wrapper`. |
@@ -141,7 +142,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 - **Dashboard grids**: `bento-card` (gradient header + dither + blur blobs) with a `project-themes` gradient id; compose in a responsive grid.
 - **Chat / AI**: message row → `chat-message-row`; bubble → `chat-bubble`; reasoning → `thinking-display`; model picker → `model-select`; model card → `model-card`.
 - **Forms**: `form` + `input`/`textarea`/`select`/`checkbox`/`switch`/`slider`/`calendar`; addons via `input-group`; search via `search-input`.
-- **Feedback**: transient → `sonner`; inline callout → `alert`; progress → `progress`; copy affordance → `copy-button`.
+- **Feedback**: transient → `sonner`; inline callout → `alert`; progress → `progress`; copy affordance → `copy-button`; in-app notification center + bell → `notifications` (drop the bell into `sidebar` via `SidebarFooter.notificationsNode`).
 - **Visual polish**: glow → `glow-backdrop`; shimmer text → `text-shimmer`; icon emphasis → `icon-wrapper`; shortcuts → `kbd`.
 
 ---

@@ -1,10 +1,11 @@
 import {
-  ChevronDown,
+  Bell,
+  ChevronLeft,
   ChevronRight,
-  ChevronsUpDown,
   Layout,
   LogOut,
   Menu,
+  MoreHorizontal,
 } from "lucide-react"
 import {
   createContext,
@@ -15,7 +16,7 @@ import {
   type ReactNode,
 } from "react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -47,6 +48,7 @@ export interface NavigationItem {
 
 export interface NavigationGroup {
   title: string
+  icon?: ComponentType<{ className?: string }>
   items: NavigationItem[]
   /** When true, group starts collapsed. */
   defaultClosed?: boolean
@@ -56,6 +58,8 @@ export interface SidebarUser {
   name: string
   email?: string
   initials: string
+  /** Optional avatar image URL. Falls back to initials. */
+  avatarUrl?: string
   /** Label shown under the name (e.g. "Admin in Project X"). */
   roleLabel?: string
 }
@@ -64,6 +68,15 @@ export interface SidebarMenuItem {
   label: string
   href: string
   icon?: ComponentType<{ className?: string }>
+}
+
+/** Optional notifications bell rendered next to the user trigger. */
+export interface SidebarNotificationAction {
+  onClick?: () => void
+  /** Unread count badge. Hidden when 0/undefined. */
+  count?: number
+  /** Accessible label for the bell button. Default: "Notifications". */
+  label?: string
 }
 
 /* ------------------------------------------------------------------ */
@@ -201,8 +214,7 @@ export function SidebarHeader({
     <div data-slot="sidebar-header" className="pt-px">
       <div
         className={cn(
-          "relative flex h-12 items-center justify-between fade-in",
-          isOpen ? "px-5" : "px-4.5",
+          "relative flex h-12 items-center justify-between fade-in px-3",
           className
         )}
       >
@@ -265,98 +277,185 @@ export function SidebarNav({
   className,
 }: SidebarNavProps) {
   const { isOpen } = useSidebar()
+  const [drilledGroup, setDrilledGroup] = useState<number | null>(null)
+  const [exitingGroup, setExitingGroup] = useState<number | null>(null)
+  const isCollapsed = !isOpen
+
+  const handleDrillIn = (index: number) => {
+    setExitingGroup(null)
+    setDrilledGroup(index)
+  }
+
+  const handleBack = () => {
+    if (drilledGroup === null) return
+    setExitingGroup(drilledGroup)
+    setDrilledGroup(null)
+  }
+
+  const handleTransitionEnd = () => {
+    if (drilledGroup === null) setExitingGroup(null)
+  }
+
+  if (isCollapsed) {
+    return (
+      <nav
+        data-slot="sidebar-nav"
+        className={cn("flex-1 space-y-3 px-3 pb-3", className)}
+      >
+        {groups.map((group, index) => (
+          <div key={`${group.title}-${index}`} className="space-y-1">
+            {group.items.map((item) => (
+              <SidebarItem
+                key={item.href}
+                item={item}
+                isCollapsed
+                activeHref={activeHref}
+                onClick={onItemClick}
+              />
+            ))}
+          </div>
+        ))}
+      </nav>
+    )
+  }
+
+  const drilledIndex = drilledGroup ?? exitingGroup
+  const isDrilling = drilledGroup !== null
+
   return (
     <nav
       data-slot="sidebar-nav"
-      className={cn(
-        "flex-1 space-y-4 pb-5",
-        isOpen ? "px-5" : "px-3",
-        className
-      )}
+      className={cn("flex-1 px-3 pb-5", className)}
     >
-      {groups.map((group, index) => (
-        <SidebarGroup
-          key={`${group.title}-${index}`}
-          group={group}
-          isCollapsed={!isOpen}
-          activeHref={activeHref}
-          onItemClick={onItemClick}
-        />
-      ))}
+      <div className="relative grid overflow-hidden [grid-template-areas:'stack']">
+        <div
+          onTransitionEnd={handleTransitionEnd}
+          className={cn(
+            "[grid-area:stack] w-full space-y-3 motion-reduce:transition-none",
+            "transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
+            isDrilling && "pointer-events-none opacity-0 blur-[2p x]"
+          )}
+          style={{
+            transform: isDrilling ? "translateX(-8px)" : "translateX(0)",
+          }}
+        >
+          {groups.map((group, index) => (
+            <SidebarGroupTrigger
+              key={`${group.title}-${index}`}
+              group={group}
+              onDrillIn={() => handleDrillIn(index)}
+            />
+          ))}
+        </div>
+        <div
+          className={cn(
+            "[grid-area:stack] w-full space-y-3 motion-reduce:transition-none",
+            "transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+          )}
+          style={{
+            transform: isDrilling ? "translateX(0)" : "translateX(100%)",
+            opacity: isDrilling ? 1 : 0,
+          }}
+        >
+          {drilledIndex !== null ? (
+            <SidebarDrilledView
+              group={groups[drilledIndex]}
+              activeHref={activeHref}
+              onItemClick={onItemClick}
+              onBack={handleBack}
+            />
+          ) : null}
+        </div>
+      </div>
     </nav>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/* Group                                                               */
+/* Group trigger (drill-in)                                            */
 /* ------------------------------------------------------------------ */
 
-interface SidebarGroupProps {
+interface SidebarGroupTriggerProps {
   group: NavigationGroup
-  isCollapsed?: boolean
-  activeHref?: string
-  onItemClick?: () => void
+  onDrillIn: () => void
 }
 
-function SidebarGroup({
+function SidebarGroupTrigger({
   group,
-  isCollapsed = false,
+  onDrillIn,
+}: SidebarGroupTriggerProps) {
+  const Icon = group.icon
+  return (
+    <div className="w-full">
+      <button
+        type="button"
+        onClick={onDrillIn}
+        className={cn(
+          "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 transition-[color,background-color] duration-200",
+          "cursor-pointer hover:bg-muted/50 hover:text-accent-foreground",
+          "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {Icon ? (
+            <Icon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-foreground" />
+          ) : null}
+          <span className="truncate text-sm font-medium text-foreground">
+            {group.title}
+          </span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-foreground/25 group-hover:text-accent-foreground" />
+      </button>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Drilled-in group view                                              */
+/* ------------------------------------------------------------------ */
+
+interface SidebarDrilledViewProps {
+  group: NavigationGroup
+  activeHref?: string
+  onItemClick?: () => void
+  onBack: () => void
+}
+
+function SidebarDrilledView({
+  group,
   activeHref = "",
   onItemClick,
-}: SidebarGroupProps) {
-  const [isExpanded, setIsExpanded] = useState(!group.defaultClosed)
-  const toggleExpanded = () => setIsExpanded((prev) => !prev)
-
-  if (isCollapsed) {
-    return (
-      <div className="space-y-1">
+  onBack,
+}: SidebarDrilledViewProps) {
+  return (
+    <div className="w-full">
+      <button
+        type="button"
+        onClick={onBack}
+        className={cn(
+          "group flex w-full items-center gap-1 rounded-lg p-0 transition-[color,background-color] duration-200",
+          "cursor-pointer hover:bg-muted/50 hover:text-accent-foreground",
+          "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        )}
+      >
+        <span className="flex size-9 shrink-0 place-content-center items-center">
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground group-hover:text-accent-foreground" />
+        </span>
+        <span className="flex-1 truncate text-center text-sm font-medium text-foreground">
+          {group.title}
+        </span>
+        <span className="size-9 shrink-0" aria-hidden="true" />
+      </button>
+      <div className="mt-1 space-y-1">
         {group.items.map((item) => (
           <SidebarItem
             key={item.href}
             item={item}
-            isCollapsed
             activeHref={activeHref}
             onClick={onItemClick}
           />
         ))}
       </div>
-    )
-  }
-
-  return (
-    <div className="w-full">
-      {group.title && (
-        <button
-          type="button"
-          onClick={toggleExpanded}
-          className={cn(
-            "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm leading-none font-medium transition-[color,background-color] duration-200",
-            "cursor-pointer border-b border-transparent hover:bg-muted/50 hover:text-accent-foreground",
-            "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-          )}
-        >
-          <span className="truncate text-xs font-medium text-muted-foreground">
-            {group.title}
-          </span>
-          {isExpanded ? (
-            <ChevronDown className="size-4 shrink-0 text-foreground/25 group-hover:text-accent-foreground" />
-          ) : (
-            <ChevronRight className="size-4 shrink-0 text-foreground/25 group-hover:text-accent-foreground" />
-          )}
-        </button>
-      )}
-      {isExpanded && (
-        <div className="mt-1 space-y-1">
-          {group.items.map((item) => (
-            <SidebarItem
-              key={item.href}
-              item={item}
-              activeHref={activeHref}
-              onClick={onItemClick}
-            />
-          ))}
-        </div>
-      )}
     </div>
   )
 }
@@ -403,7 +502,7 @@ function SidebarItem({
       href={item.href}
       onClick={onClick}
       className={cn(
-        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color] duration-200",
+        "group flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color] duration-200",
         "hover:bg-muted/50 hover:text-accent-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         active ? "bg-muted/50 text-accent-foreground" : "text-foreground"
@@ -475,6 +574,15 @@ export interface SidebarFooterProps {
   extra?: ReactNode
   menuItems?: SidebarMenuItem[]
   onLogout?: () => void
+  /** Optional notifications bell rendered next to the user trigger. */
+  notifications?: SidebarNotificationAction
+  /**
+   * Custom notification node rendered in place of the default bell
+   * (e.g. a popover-backed NotificationBell). Lets you drop in a richer
+   * notifications experience without coupling the sidebar to a specific
+   * notifications implementation. Ignored when the sidebar is collapsed.
+   */
+  notificationsNode?: ReactNode
   className?: string
 }
 
@@ -483,6 +591,8 @@ export function SidebarFooter({
   extra,
   menuItems = [],
   onLogout,
+  notifications,
+  notificationsNode,
   className,
 }: SidebarFooterProps) {
   const { isOpen, isMobile, close } = useSidebar()
@@ -490,6 +600,24 @@ export function SidebarFooter({
   const handleNavigationClick = () => {
     if (isMobile) close()
   }
+
+  const avatar = (
+    <Avatar size="sm">
+      {user.avatarUrl ? (
+        <AvatarImage src={user.avatarUrl} alt={user.name} />
+      ) : null}
+      <AvatarFallback>{user.initials}</AvatarFallback>
+    </Avatar>
+  )
+
+  const collapsedAvatar = (
+    <Avatar>
+      {user.avatarUrl ? (
+        <AvatarImage src={user.avatarUrl} alt={user.name} />
+      ) : null}
+      <AvatarFallback>{user.initials}</AvatarFallback>
+    </Avatar>
+  )
 
   return (
     <div
@@ -500,59 +628,112 @@ export function SidebarFooter({
       )}
     >
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          {isOpen ? (
-            <Button
-              variant="ghost"
-              className="relative flex h-auto w-full items-center justify-start gap-3 px-3 py-2 text-left"
-            >
-              <Avatar>
-                <AvatarFallback>{user.initials}</AvatarFallback>
-              </Avatar>
-              <div className="flex min-w-0 flex-1 flex-col items-start overflow-hidden text-left">
-                <span className="w-full truncate text-sm leading-none font-medium">
+        <div
+          className={cn(
+            "flex items-center gap-1",
+            !isOpen && "justify-center"
+          )}
+        >
+          <DropdownMenuTrigger asChild>
+            {isOpen ? (
+              <button
+                type="button"
+                className={cn(
+                  "group/row relative flex h-9 w-full min-w-0 items-center gap-2 rounded-lg pl-2.5 pr-2",
+                  "cursor-pointer transition-[color,background-color] duration-200",
+                  "hover:bg-muted/60 hover:text-accent-foreground",
+                  "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "data-[state=open]:bg-muted/60 data-[state=open]:text-accent-foreground"
+                )}
+              >
+                {avatar}
+                <span className="flex-1 truncate text-left text-sm font-medium text-foreground">
                   {user.name}
                 </span>
-                {user.roleLabel && (
-                  <span className="mt-1 w-full max-w-48 truncate text-xs leading-none text-muted-foreground">
-                    {user.roleLabel}
-                  </span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-6 shrink-0 place-content-center rounded-md border border-border bg-background text-muted-foreground",
+                    "transition-[color,background-color] duration-200",
+                    "group-hover/row:bg-muted group-hover/row:text-foreground"
+                  )}
+                >
+                  <MoreHorizontal className="size-3" />
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-label="User menu"
+                className={cn(
+                  "flex size-9 shrink-0 items-center justify-center rounded-lg",
+                  "cursor-pointer transition-[color,background-color] duration-200",
+                  "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                 )}
-              </div>
-              <ChevronsUpDown className="absolute right-3 size-3 flex-shrink-0 shrink-0 text-muted-foreground" />
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="flex size-10 items-center justify-center rounded-full p-0"
-              aria-label="User menu"
-            >
-              <Avatar>
-                <AvatarFallback>{user.initials}</AvatarFallback>
-              </Avatar>
-            </Button>
-          )}
-        </DropdownMenuTrigger>
+              >
+                {collapsedAvatar}
+              </button>
+            )}
+          </DropdownMenuTrigger>
+
+          {isOpen && notificationsNode
+            ? notificationsNode
+            : isOpen && notifications
+              ? (
+                <button
+                  type="button"
+                  onClick={notifications.onClick}
+                  aria-label={notifications.label ?? "Notifications"}
+                  className={cn(
+                    "relative grid size-6 shrink-0 place-content-center rounded-md text-muted-foreground",
+                    "cursor-pointer transition-[color,background-color] duration-200",
+                    "hover:bg-muted/60 hover:text-foreground",
+                    "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  )}
+                >
+                  <Bell className="size-4" />
+                  {notifications.count ? (
+                    <span
+                      className={cn(
+                        "absolute -top-1.75 -right-0.75 grid min-w-3.5 place-content-center rounded-md",
+                        "bg-primary px-1.5 py-0.5 text-[0.75rem] font-medium leading-none text-primary-foreground"
+                      )}
+                    >
+                      {notifications.count > 99 ? "99+" : notifications.count}
+                    </span>
+                  ) : null}
+                </button>
+              )
+              : null}
+        </div>
         <DropdownMenuContent
           align="end"
           className="w-72 space-y-1"
           side="top"
           sideOffset={8}
         >
-          {user.email && (
+          {(user.email || user.roleLabel) && (
             <DropdownMenuLabel className="pb-2">
-              <div className="flex items-center justify-between">
-                <span className="flex-1 truncate text-xs text-muted-foreground">
-                  {user.email}
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  {user.roleLabel && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {user.roleLabel}
+                    </span>
+                  )}
+                  {user.email && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </span>
+                  )}
+                </div>
                 {extra}
               </div>
             </DropdownMenuLabel>
           )}
           {menuItems.length > 0 && (
             <>
-              {user.email && <DropdownMenuSeparator />}
+              {(user.email || user.roleLabel) && <DropdownMenuSeparator />}
               {menuItems.map((menuItem) => {
                 const ItemIcon = menuItem.icon
                 return (

@@ -198,6 +198,11 @@ import { LoadingState } from "../../../registry/blocks/loading-state"
 import { ThinkingDisplay } from "../../../registry/blocks/thinking-display"
 import { UploadDropzone } from "../../../registry/blocks/upload-dropzone"
 import {
+  NotificationBell,
+  NotificationCenter,
+  type NotificationItemData,
+} from "../../../registry/blocks/notifications/notification-bell"
+import {
   Sidebar,
   SidebarFooter,
   SidebarHeader,
@@ -373,6 +378,152 @@ function SliderDemo() {
   return (
     <div className="w-full max-w-xs">
       <Slider value={value} onValueChange={setValue} max={100} step={1} />
+    </div>
+  )
+}
+
+const MOCK_NOTIFICATIONS: NotificationItemData[] = [
+  {
+    id: "n1",
+    type: "project_invitation",
+    title: "Project invitation",
+    message: "You've been invited to join Project Atlas as a maintainer.",
+    priority: "high",
+    readAt: null,
+    createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+    metadata: {
+      actions: [
+        {
+          id: "accept",
+          label: "Accept",
+          type: "link",
+          url: "#",
+          style: "primary",
+        },
+        {
+          id: "decline",
+          label: "Decline",
+          type: "link",
+          url: "#",
+          style: "ghost",
+        },
+      ],
+    },
+  },
+  {
+    id: "n2",
+    type: "billing_payment_failed",
+    title: "Payment failed",
+    message: "Your latest invoice payment could not be processed. Update your billing details.",
+    priority: "critical",
+    readAt: null,
+    createdAt: new Date(Date.now() - 55 * 60 * 1000).toISOString(),
+    metadata: {
+      actions: [
+        {
+          id: "fix",
+          label: "Update payment",
+          type: "link",
+          url: "#",
+          style: "primary",
+        },
+      ],
+    },
+  },
+  {
+    id: "n3",
+    type: "api_key_expiring",
+    title: "API key expiring soon",
+    message: "Your production key expires in 3 days. Rotate it to avoid downtime.",
+    priority: "normal",
+    readAt: null,
+    createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+    metadata: {
+      actions: [
+        {
+          id: "rotate",
+          label: "Rotate key",
+          type: "link",
+          url: "#",
+          style: "secondary",
+        },
+      ],
+    },
+  },
+  {
+    id: "n4",
+    type: "system_maintenance",
+    title: "Scheduled maintenance",
+    message: "The platform will be in read-only mode on Sunday from 02:00–04:00 UTC.",
+    priority: "low",
+    readAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: "n5",
+    type: "usage_threshold_warning",
+    title: "Usage at 80%",
+    message: "You've used 80% of your monthly token quota. Consider upgrading your plan.",
+    priority: "normal",
+    readAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+]
+
+function useMockNotifications() {
+  const [readIds, setReadIds] = React.useState<Set<string>>(new Set())
+  const markAsRead = (id: string) =>
+    setReadIds((prev) => {
+      const next = new Set(prev)
+      next.add(id)
+      return next
+    })
+  const markAllAsRead = () =>
+    setReadIds(new Set(MOCK_NOTIFICATIONS.map((n) => n.id)))
+  const notifications = MOCK_NOTIFICATIONS.map((n) =>
+    readIds.has(n.id)
+      ? { ...n, readAt: new Date().toISOString() }
+      : n
+  )
+  const unreadCount = notifications.filter((n) => n.readAt == null).length
+  return { notifications, unreadCount, markAsRead, markAllAsRead }
+}
+
+function NotificationsPreview() {
+  const { notifications, unreadCount, markAsRead, markAllAsRead } =
+    useMockNotifications()
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <Row>
+        <NotificationBell
+          variant="icon"
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          viewAllHref="#"
+          viewAllLabel="View all"
+        />
+        <NotificationBell
+          variant="button"
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          viewAllHref="#"
+          viewAllLabel="View all"
+        />
+      </Row>
+      <div className="w-full max-w-sm overflow-hidden rounded-lg border border-border">
+        <NotificationCenter
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onMarkAsRead={markAsRead}
+          onMarkAllAsRead={markAllAsRead}
+          viewAllHref="#"
+          viewAllLabel="View all"
+        />
+      </div>
     </div>
   )
 }
@@ -735,9 +886,15 @@ export const previewComponents: Record<string, React.ComponentType> = {
       heading="New feature available"
       description="Check out the latest updates to your workspace."
       icon={Sparkles}
-      iconClassName="size-20 text-primary"
-      ctaLink="#"
-      ctaText="Learn more"
+      iconClassName="size-5"
+      action={
+        <Button variant="link" asChild className="group/link">
+          <a href="#">
+            Learn more
+            <ChevronRight className="size-4 transition-transform duration-200 ease-out group-hover/link:translate-x-0.5" />
+          </a>
+        </Button>
+      }
     />
   ),
   "bento-card": () => (
@@ -993,10 +1150,12 @@ export const previewComponents: Record<string, React.ComponentType> = {
       </div>
     )
   },
+  notifications: NotificationsPreview,
   sidebar: () => {
     const groups: NavigationGroup[] = [
       {
         title: "Project",
+        icon: LayoutGrid,
         items: [
           { name: "Dashboard", href: "/projects/1", icon: LayoutGrid },
           {
@@ -1010,7 +1169,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
       },
       {
         title: "Settings",
-        defaultClosed: true,
+        icon: Settings,
         items: [
           { name: "API Keys", href: "/projects/1/api-keys", icon: Key },
           {
@@ -1022,7 +1181,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
       },
       {
         title: "Global",
-        defaultClosed: true,
+        icon: Home,
         items: [{ name: "Overview", href: "/", icon: Home, exact: true }],
       },
     ]
@@ -1043,15 +1202,27 @@ export const previewComponents: Record<string, React.ComponentType> = {
               </ScrollArea>
               <SidebarFooter
                 user={{
-                  name: "Felix Höbel",
-                  email: "felix@codarise.ai",
-                  initials: "FH",
+                  name: "clown king",
+                  email: "clownking@codarise.ai",
+                  initials: "CK",
+                  avatarUrl: "https://github.com/felixhoebel.png",
                   roleLabel: "Owner in Codarise",
                 }}
                 menuItems={[
                   { label: "Profile", href: "/settings", icon: User },
                   { label: "Billing", href: "/billing", icon: Mail },
                 ]}
+                notificationsNode={
+                  <NotificationBell
+                    variant="icon"
+                    notifications={MOCK_NOTIFICATIONS}
+                    unreadCount={3}
+                    onMarkAsRead={() => {}}
+                    onMarkAllAsRead={() => {}}
+                    viewAllHref="#"
+                    viewAllLabel="View all"
+                  />
+                }
                 onLogout={() => {}}
               />
             </Sidebar>
