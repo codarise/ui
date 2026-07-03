@@ -40,13 +40,14 @@ function IconPattern({ className, ...props }: React.ComponentProps<"svg">) {
       viewBox="0 0 56 56"
       role="img"
       aria-label="Sparkle"
+      data-slot="sparklespinner"
       className={className}
       {...props}
     >
       <title>Sparkle</title>
       <desc>Independent dots twinkle on a deterministic loop.</desc>
       <defs>
-        <circle id="b" r="2.4" fill="#ffffff" opacity="0.07" />
+        <circle id="b" r="2.4" fill="currentColor" opacity="0.07" />
         <circle id="l" r="3.1" />
       </defs>
 

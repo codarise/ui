@@ -1,4 +1,4 @@
-import { Check, Copy, Package } from "lucide-react"
+import { Package } from "lucide-react"
 
 import type { ManifestItem } from "../../generated/manifest"
 import {
@@ -34,18 +34,8 @@ function CodeRow({
       <CopyButton
         text={copyText}
         variant="ghost"
-        size="icon-xs"
         title={`Copy ${label.toLowerCase()}`}
-        className="text-muted-foreground hover:text-foreground"
-      >
-        {(copied) =>
-          copied ? (
-            <Check className="size-3 text-success" />
-          ) : (
-            <Copy className="size-3" />
-          )
-        }
-      </CopyButton>
+      />
     </div>
   )
 }

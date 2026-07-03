@@ -58,6 +58,7 @@ export function ModelCard({
 
   return (
     <Card
+      data-slot="model-card"
       interactive={interactive}
       className={cn("gap-0 overflow-hidden p-0", className)}
       onClick={onClick}

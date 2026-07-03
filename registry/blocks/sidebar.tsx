@@ -163,9 +163,10 @@ export function Sidebar({ children, className }: SidebarProps) {
   const { isOpen } = useSidebar()
   return (
     <aside
+      data-slot="sidebar"
       className={cn(
         "fixed top-0 left-0 z-40 h-full bg-sidebar",
-        "transition-all duration-300 ease-in-out",
+        "transition-[width,transform] duration-300 ease-in-out",
         "lg:relative lg:translate-x-0",
         isOpen
           ? "w-72 translate-x-0"
@@ -197,7 +198,7 @@ export function SidebarHeader({
 }: SidebarHeaderProps) {
   const { isOpen, toggle } = useSidebar()
   return (
-    <div className="pt-px">
+    <div data-slot="sidebar-header" className="pt-px">
       <div
         className={cn(
           "relative flex h-12 items-center justify-between fade-in",
@@ -266,6 +267,7 @@ export function SidebarNav({
   const { isOpen } = useSidebar()
   return (
     <nav
+      data-slot="sidebar-nav"
       className={cn(
         "flex-1 space-y-4 pb-5",
         isOpen ? "px-5" : "px-3",
@@ -328,7 +330,7 @@ function SidebarGroup({
           type="button"
           onClick={toggleExpanded}
           className={cn(
-            "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm leading-none font-medium transition-all duration-200",
+            "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm leading-none font-medium transition-[color,background-color] duration-200",
             "cursor-pointer border-b border-transparent hover:bg-muted/50 hover:text-accent-foreground",
             "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           )}
@@ -401,7 +403,7 @@ function SidebarItem({
       href={item.href}
       onClick={onClick}
       className={cn(
-        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
+        "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color] duration-200",
         "hover:bg-muted/50 hover:text-accent-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         active ? "bg-muted/50 text-accent-foreground" : "text-foreground"
@@ -491,6 +493,7 @@ export function SidebarFooter({
 
   return (
     <div
+      data-slot="sidebar-footer"
       className={cn(
         "mx-auto w-full px-3 pb-3 md:right-0 md:bottom-0 md:left-0",
         className
@@ -626,6 +629,7 @@ export function SidebarToggle({ className }: SidebarToggleProps) {
 
   return (
     <Button
+      data-slot="sidebar-toggle"
       variant="ghost"
       size="sm"
       onClick={toggle}

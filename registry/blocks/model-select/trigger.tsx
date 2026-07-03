@@ -42,20 +42,21 @@ export function FavoriteStarButton({
     <Tooltip>
       <TooltipTrigger asChild>
         <span
+          data-slot="favorite-star-button"
           role="button"
           tabIndex={0}
           onClick={handleClick}
           onPointerDown={handlePointerDown}
           onKeyDown={handleKeyDown}
           className={cn(
-            "inline-flex shrink-0 cursor-pointer items-center justify-center rounded p-0.5 transition-all duration-150 hover:scale-105 hover:bg-muted/80",
-            favorited && "text-amber-400"
+            "inline-flex shrink-0 cursor-pointer items-center justify-center rounded p-0.5 transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-muted/80",
+            favorited && "text-favorite"
           )}
         >
           <Star
             className={cn(
               isLarge ? "size-5" : "size-4",
-              favorited && "fill-amber-400",
+              favorited && "fill-favorite",
               "transition-transform duration-150"
             )}
           />
@@ -82,6 +83,7 @@ export function SelectedModelContent({
 
   return (
     <div
+      data-slot="selected-model-content"
       className={cn(
         "flex min-w-0 flex-1 items-center",
         isLarge ? "gap-3" : "gap-2"
@@ -136,6 +138,7 @@ export function ClearOptionContent({
 }) {
   return (
     <div
+      data-slot="clear-option-content"
       className={cn(
         "flex min-w-0 items-center",
         isLarge ? "gap-3" : "gap-2"
@@ -166,6 +169,7 @@ export function ClearOptionContent({
 export function SelectTriggerChevron({ isLarge }: { isLarge: boolean }) {
   return (
     <ChevronDown
+      data-slot="select-trigger-chevron"
       className={cn(
         "shrink-0 opacity-50 transition-transform duration-200",
         isLarge ? "size-5" : "size-4"
@@ -202,6 +206,7 @@ export function ModelSelectTrigger({
 }: ModelSelectTriggerProps) {
   return (
     <Button
+      data-slot="model-select-trigger"
       {...props}
       id="model-select"
       variant="ghost"

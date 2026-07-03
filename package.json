@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "check:theme-drift": "node scripts/check-theme-drift.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

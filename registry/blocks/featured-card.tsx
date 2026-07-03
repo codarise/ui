@@ -25,6 +25,7 @@ export function FeaturedCard(props: FeaturedCardProps) {
 
   return (
     <section
+      data-slot="featured-card"
       className={cn(
         "relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/25 bg-gradient-to-l from-[var(--ai-teal)] to-[var(--ai-green)] p-px text-card-foreground shadow-sm"
       )}

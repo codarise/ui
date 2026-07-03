@@ -24,7 +24,7 @@ export function ChatMarker({
   ...props
 }: ChatMarkerProps) {
   return (
-    <Marker variant={variant} className={className} {...props}>
+    <Marker data-slot="chat-marker" variant={variant} className={className} {...props}>
       {icon && <MarkerIcon>{icon}</MarkerIcon>}
       {children && <MarkerContent>{children}</MarkerContent>}
     </Marker>

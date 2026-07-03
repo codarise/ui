@@ -35,7 +35,7 @@ export function PageLayout({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div data-slot="page-layout" className="flex min-h-0 flex-1 flex-col">
       <div
         className={cn(
           "mx-auto flex min-h-0 w-full flex-1 flex-col",
@@ -74,6 +74,7 @@ export function PageHeader({
 
   return (
     <div
+      data-slot="page-header"
       className={cn(
         "flex flex-col gap-4 antialiased lg:flex-row lg:items-start lg:justify-between",
         "mb-5 sm:mb-6 lg:mb-8",
@@ -146,7 +147,7 @@ export function PageSection({
   }
 
   return (
-    <section className={cn(spacingClasses[spacing], className)}>
+    <section data-slot="page-section" className={cn(spacingClasses[spacing], className)}>
       {(title || description) && (
         <div className="mb-4 sm:mb-6">
           {title && (
@@ -188,6 +189,7 @@ export function PageContent({
 
   return (
     <div
+      data-slot="page-content"
       className={cn(
         enterAnimation && "animate-in fade-in",
         spacingClasses[spacing],

@@ -55,7 +55,7 @@ export function ChatBubble({
   ...props
 }: ChatBubbleProps) {
   return (
-    <Bubble variant={variant} align={align} className={className} {...props} />
+    <Bubble data-slot="chat-bubble" variant={variant} align={align} className={className} {...props} />
   )
 }
 
@@ -63,5 +63,5 @@ export function ChatBubbleContent({
   className,
   ...props
 }: ChatBubbleContentProps) {
-  return <BubbleContent className={className} {...props} />
+  return <BubbleContent data-slot="chat-bubble-content" className={className} {...props} />
 }

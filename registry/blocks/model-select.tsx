@@ -48,6 +48,7 @@ export function ModelSelect({
 
   return (
     <div
+      data-slot="model-select"
       className={cn("flex items-center gap-2", isLarge && "w-full", className)}
     >
       <div className="w-full space-y-2">

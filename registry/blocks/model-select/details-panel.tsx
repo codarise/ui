@@ -41,7 +41,7 @@ export function ModelDetailsPanel({
     (pricing.inputPer1m !== undefined || pricing.outputPer1m !== undefined)
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div data-slot="model-details-panel" className={cn("flex flex-col", className)}>
       {/* Header: just name + star, colored accent line */}
       <div
         className="flex items-center justify-between gap-2 border-b px-3 py-2.5"
@@ -68,7 +68,7 @@ export function ModelDetailsPanel({
               className={cn(
                 "size-3.5",
                 isFavorite
-                  ? "fill-amber-400 text-amber-400"
+                  ? "fill-favorite text-favorite"
                   : "text-muted-foreground"
               )}
             />

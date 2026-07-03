@@ -16,10 +16,25 @@ async function copyTextToClipboard(text: string): Promise<void> {
   await navigator.clipboard.writeText(text)
 }
 
+export type CopyButtonVariant =
+  | "default"
+  | "ghost"
+  | "outline"
+  | "secondary"
+  | "destructive"
+  | "link"
+
 export type CopyButtonProps = Omit<
   ComponentProps<typeof Button>,
-  "onClick" | "children"
+  "onClick" | "children" | "variant"
 > & {
+  /**
+   * CopyButton variant. `"ghost"` is a muted icon that brightens on hover and
+   * shows a success-colored check — for unobtrusive inline copy actions.
+   * All other values pass through to the underlying Button.
+   * Default: `"default"` (Button's own variant).
+   */
+  variant?: CopyButtonVariant
   /** Text to copy, or a getter for dynamic/async content. */
   text: string | (() => string | Promise<string>)
   /** Called after a successful copy. */
@@ -39,17 +54,19 @@ export type CopyButtonProps = Omit<
 }
 
 export function CopyButton({
+  variant = "default",
   text,
   onCopied,
   onCopyError,
   copiedDurationMs = 2000,
-  iconClassName = "size-3.5",
+  iconClassName,
   copiedClassName,
   className,
   children,
   disabled,
   title = "Copy",
   type = "button",
+  size,
   ...buttonProps
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false)
@@ -80,21 +97,36 @@ export function CopyButton({
     }
   }
 
+  const isGhost = variant === "ghost"
+
+  const resolvedButtonVariant = variant === "default" ? undefined : variant
+  const resolvedSize = size ?? (isGhost ? "icon-sm" : (children ? "default" : "icon"))
+  const resolvedIconClassName = iconClassName ?? (isGhost ? "size-3" : "size-4")
+  const ghostClassName = isGhost ? "text-muted-foreground hover:text-foreground" : undefined
+  const ghostCopiedIconClassName = isGhost ? "text-success" : undefined
+
   const content = children ? (
     children(copied)
   ) : copied ? (
-    <Check className={cn(iconClassName)} aria-hidden />
+    <Check
+      className={cn(resolvedIconClassName, ghostCopiedIconClassName)}
+      aria-hidden
+    />
   ) : (
-    <Copy className={cn(iconClassName)} aria-hidden />
+    <Copy className={cn(resolvedIconClassName)} aria-hidden />
   )
 
   return (
     <Button
+      data-slot="copy-button"
+      data-variant={variant}
       type={type}
       title={title}
       aria-label={title}
       disabled={disabled}
-      className={cn(className, copied && copiedClassName)}
+      variant={resolvedButtonVariant}
+      size={resolvedSize}
+      className={cn(ghostClassName, className, copied && copiedClassName)}
       onClick={handleClick}
       {...buttonProps}
     >

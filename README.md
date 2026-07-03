@@ -115,7 +115,7 @@ registry/ui/registry.json        # 39 UI primitives (standard + fe-agentic origi
 registry/lib/registry.json       # utils (cn) + model-colors + project-themes
 registry/custom/registry.json    # 9 custom primitives
 registry/theme/registry.json     # polarise-theme + 2 fonts
-registry/blocks/registry.json    # 12 composed blocks
+registry/blocks/registry.json    # 13 composed blocks
 ```
 
 CI runs `typecheck` + `registry validate` + `shadcn build` on every PR (`.github/workflows/registry-validate.yml`).
