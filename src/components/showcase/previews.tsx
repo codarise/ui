@@ -173,6 +173,7 @@ import { SearchInput } from "../../../registry/custom/search-input"
 import { SparkleSpinner } from "../../../registry/custom/sparklespinner"
 import { Stepper } from "../../../registry/custom/stepper"
 import { TextShimmer } from "../../../registry/custom/text-shimmer"
+import { ThemeToggle } from "../../../registry/custom/theme-toggle"
 
 import {
   ChatBubble,
@@ -880,6 +881,11 @@ export const previewComponents: Record<string, React.ComponentType> = {
       placeholder="Search components..."
       className="max-w-xs"
     />
+  ),
+  "theme-toggle": () => (
+    <Row>
+      <ThemeToggle />
+    </Row>
   ),
   "featured-card": () => (
     <FeaturedCard

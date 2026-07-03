@@ -78,6 +78,7 @@ Polarise-specific visuals in `registry/custom/`. Compose on top of the standard 
 | `marker` | Timeline node with separator/border variants | Foundation for `chat-marker` and timeline UIs. |
 | `stepper` | Compact horizontal step progress (wizard steps) | Pure presentational. |
 | `search-input` | Input with leading search icon, controlled `value`/`onChange` | Depends on `input`. |
+| `theme-toggle` | Dark / light / system mode switcher | Self-contained — persists to `localStorage` (`theme` key) and toggles `.dark`/`.light` on `<html>`. Works with or without a `ThemeProvider`; shares the same storage key + DOM class convention as the documented provider so they stay in sync. Ported from fe-agentic. |
 
 ---
 
@@ -144,6 +145,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 - **Forms**: `form` + `input`/`textarea`/`select`/`checkbox`/`switch`/`slider`/`calendar`; addons via `input-group`; search via `search-input`.
 - **Feedback**: transient → `sonner`; inline callout → `alert`; progress → `progress`; copy affordance → `copy-button`; in-app notification center + bell → `notifications` (drop the bell into `sidebar` via `SidebarFooter.notificationsNode`).
 - **Visual polish**: glow → `glow-backdrop`; shimmer text → `text-shimmer`; icon emphasis → `icon-wrapper`; shortcuts → `kbd`.
+- **Theming**: dark/light/system switch → `theme-toggle` (self-contained; pair with the documented `ThemeProvider`).
 
 ---
 
