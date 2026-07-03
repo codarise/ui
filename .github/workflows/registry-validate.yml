@@ -22,8 +22,17 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Theme drift check
+        run: npm run check:theme-drift
+
       - name: Registry validate
         run: npx shadcn@latest registry validate ./registry.json
+
+      - name: Showcase build
+        run: npm run build
 
       - name: Registry build smoke test
         run: npx shadcn@latest build ./registry.json --output /tmp/registry-build

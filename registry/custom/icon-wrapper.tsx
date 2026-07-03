@@ -31,7 +31,7 @@ export function IconWrapper({
 }: IconWrapperProps) {
   if (!Icon) return null
   return (
-    <div className={cn(iconWrapperVariants({ variant }), className)}>
+    <div data-slot="icon-wrapper" className={cn(iconWrapperVariants({ variant }), className)}>
       <Icon
         className={
           iconClassName ?? "size-5 text-muted-foreground drop-shadow-sm"

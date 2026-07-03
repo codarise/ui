@@ -85,7 +85,7 @@ export function ThinkingDisplay({
   }
 
   return (
-    <div className={cn("mb-2 flex-1", className)}>
+    <div data-slot="thinking-display" className={cn("mb-2 flex-1", className)}>
       <div className="group cursor-pointer">
         <div
           role="button"
@@ -112,8 +112,7 @@ export function ThinkingDisplay({
           <CopyButton
             text={() => blocks.join("\n\n")}
             variant="ghost"
-            size="sm"
-            className="h-7 w-7 opacity-0 group-hover:opacity-100"
+            className="opacity-0 group-hover:opacity-100"
             disabled={blocks.length === 0}
             title="Copy thinking"
           />

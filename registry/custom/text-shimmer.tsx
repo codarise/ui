@@ -132,6 +132,7 @@ export function TextShimmer({
         backgroundPosition: shimmer ? "100% center" : "0% center",
       } as React.CSSProperties,
       "data-shimmer-variant": variant,
+      "data-slot": "text-shimmer",
     },
     children
   )

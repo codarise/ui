@@ -37,6 +37,7 @@ export function ModelList({
 }: ModelListProps) {
   return (
     <div
+      data-slot="model-list"
       ref={listRef}
       className="min-w-0 flex-1 self-stretch overflow-y-auto py-1"
       onKeyDown={onKeyDown}
@@ -91,7 +92,7 @@ function ClearOption({
       aria-selected={selected}
       tabIndex={focused ? 0 : -1}
       className={cn(
-        "mx-1 flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 transition-all duration-150",
+        "mx-1 flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 transition-[color,background-color] duration-150",
         selected ? "bg-accent text-accent-foreground" : "hover:bg-muted/60",
         focused && "bg-accent/40 ring-2 ring-ring/40"
       )}
@@ -140,7 +141,7 @@ function ModelListItem({
       aria-selected={selected}
       tabIndex={focused ? 0 : -1}
       className={cn(
-        "mx-1 flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 transition-all duration-150",
+        "mx-1 flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 transition-[color,background-color] duration-150",
         selected ? "bg-accent text-accent-foreground" : "hover:bg-muted/60",
         hovered && !selected && "bg-muted/40",
         focused && "bg-accent/40 ring-2 ring-ring/40"
@@ -173,7 +174,7 @@ function ModelListItem({
         )}
       </div>
       {favorited && (
-        <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400 transition-transform duration-150" />
+        <Star className="size-3.5 shrink-0 fill-favorite text-favorite transition-transform duration-150" />
       )}
     </div>
   )

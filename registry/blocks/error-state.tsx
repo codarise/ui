@@ -39,6 +39,7 @@ export function ErrorState({
 
   return (
     <div
+      data-slot="error-state"
       className={cn(
         "flex min-h-[400px] flex-col items-center justify-center p-8 text-center fade-in",
         className

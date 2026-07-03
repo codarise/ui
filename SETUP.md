@@ -24,7 +24,7 @@ npm install
 
 This gives you React 19, TypeScript, Vite, and **oxlint** out of the box.
 
-> **Heads-up:** recent `create-vite` (9.x) swapped ESLint for [oxlint](https://oxc.rs/docs/guide/usage/linter). Polarise standardises on ESLint (for `eslint-plugin-import` import-ordering + `typescript-eslint`). Step 3 removes oxlint and installs the full ESLint stack explicitly. If you'd rather keep oxlint, skip the ESLint install in step 3 and drop the `eslint.config.js` block in step 7 — but the `import/order` rule documented there is oxlint-incompatible.
+> **Heads-up:** recent `create-vite` (9.x) ships [oxlint](https://oxc.rs/docs/guide/usage/linter) instead of ESLint. Step 3 presents a **choice** between the two — pick the path that fits the project. Polarise's default is ESLint (for `eslint-plugin-import` import-ordering + `typescript-eslint`), but oxlint is a fast, zero-config alternative.
 
 ---
 
@@ -77,21 +77,45 @@ npm install -D @types/node
 
 ## 3. Install dev tooling
 
-### Remove oxlint (shipped by the Vite template)
+### Choose your linter
+
+`create-vite` ships **oxlint** by default. Pick **one** path below — keep oxlint, or swap it for the full ESLint stack. The choice carries into step 7 (config file) and step 8 (lint scripts).
+
+| | ESLint (Polarise default) | oxlint |
+| --- | --- | --- |
+| Speed | Baseline | ~50-100x faster |
+| Config | `eslint.config.js` (flat) | `.oxlintrc.json` |
+| Import ordering | ✅ `eslint-plugin-import` `import/order` | ❌ not supported |
+| `typescript-eslint` rules | ✅ full set | ✅ subset (oxc port) |
+| Plugin ecosystem | Large, mature | Growing |
+
+> **Polarise default: ESLint.** The registry's conventions (grouped, alphabetized imports via `import/order`) need `eslint-plugin-import`, which oxlint doesn't support. If you don't rely on import ordering, oxlint is a perfectly valid fast path.
+
+#### Path A — ESLint (default)
+
+Remove oxlint shipped by the Vite template, then install the ESLint stack + formatting + hooks:
 
 ```bash
 npm uninstall oxlint
 rm -f .oxlintrc.json
-```
 
-### Install the ESLint stack + formatting + hooks
-
-```bash
 npm install -D prettier prettier-plugin-tailwindcss
 npm install -D "eslint@^9" "@eslint/js@^9" typescript-eslint globals \
   eslint-plugin-react-hooks eslint-plugin-react-refresh eslint-plugin-import
 npm install -D husky lint-staged
 ```
+
+> **Why pin `eslint@^9` and `@eslint/js@^9`?** As of writing, `eslint-plugin-import` only supports up to ESLint 9, while `@eslint/js@*` resolves to v10. Installing them unpinned triggers `npm error ERESOLVE`. Pin both to `^9` until `eslint-plugin-import` ships ESLint 10 support.
+
+#### Path B — oxlint (keep the Vite default)
+
+Keep oxlint and skip ESLint entirely. Just add formatting + hooks (oxlint is already installed by `create-vite`):
+
+```bash
+npm install -D prettier prettier-plugin-tailwindcss husky lint-staged
+```
+
+Create `.oxlintrc.json` as shown in step 7. **Skip** the `eslint.config.js` block and the `eslint-plugin-*` installs — but note that the `import/order` rule documented in step 7 is oxlint-incompatible and won't be enforced.
 
 ### Install Fallow (code intelligence)
 
@@ -100,8 +124,6 @@ npm install -D husky lint-staged
 ```bash
 npm install -D fallow
 ```
-
-> **Why pin `eslint@^9` and `@eslint/js@^9`?** As of writing, `eslint-plugin-import` only supports up to ESLint 9, while `@eslint/js@*` resolves to v10. Installing them unpinned triggers `npm error ERESOLVE`. Pin both to `^9` until `eslint-plugin-import` ships ESLint 10 support.
 
 ### Optional but recommended
 
@@ -249,17 +271,7 @@ npx shadcn@latest add --yes codarise/ui/loading-state codarise/ui/error-state co
 
 > **`--yes` is required:** without it, `shadcn add` prompts interactively and hangs non-interactive runs (agents, CI).
 
-> **Fix block imports after install:** shadcn installs `registry:block` items into `src/components/` (the `components` alias), but the block source ships with `../ui/` and `../custom/` relative imports — which resolve to `src/ui/` and `src/custom/` (wrong). Rewrite them to `./ui/` so they point at siblings in `src/components/ui/` (where primitives and "custom" components both land):
-
-```bash
-# macOS (BSD sed)
-sed -i '' 's|\.\./ui/|./ui/|g; s|\.\./custom/|./ui/|g' src/components/*.tsx
-# Linux (GNU sed): sed -i 's|\.\./ui/|./ui/|g; s|\.\./custom/|./ui/|g' src/components/*.tsx
-```
-
-Re-run this after every `shadcn add` of a block.
-
-Same-repo `registryDependencies` resolve automatically — adding `dialog` pulls in `button`, adding `sidebar` pulls in `avatar`/`badge`/`button`/`dropdown-menu`/`sheet`/`tooltip`, etc.
+> **No import rewriting needed:** blocks ship with `@/components/ui/...` + `@/lib/...` aliases (consumer-safe, shadcn convention). shadcn installs `registry:block` items into `src/components/<name>` and resolves the aliases against your `components.json` paths automatically. Same-repo `registryDependencies` resolve automatically too — adding `dialog` pulls in `button`, adding `sidebar` pulls in `avatar`/`badge`/`button`/`dropdown-menu`/`sheet`/`tooltip`, etc.
 
 Browse all 67 items: see [`COMPONENTS.md`](./COMPONENTS.md), or run `npx shadcn@latest list codarise/ui`.
 
@@ -371,9 +383,9 @@ dist/
 package-lock.json
 ```
 
-### `eslint.config.js` (extend the Vite template)
+### `eslint.config.js` (Path A — ESLint only)
 
-Add `import/order` to enforce grouped, alphabetized imports (fe-agentic's convention):
+Extend the Vite template and add `import/order` to enforce grouped, alphabetized imports (fe-agentic's convention). Skip this block if you chose Path B (oxlint).
 
 ```js
 import js from "@eslint/js"
@@ -413,6 +425,33 @@ export default tseslint.config(
 )
 ```
 
+### `.oxlintrc.json` (Path B — oxlint only)
+
+A minimal oxlint config. oxlint is fast and zero-config by default — this just turns on the `typescript`, `react`, `import` and `oxc` rule sets and sets sensible lints. Skip this block if you chose Path A (ESLint).
+
+```json
+{
+  "$schema": "https://oxc.rs/schema.json",
+  "categories": {
+    "correctness": "error",
+    "perf": "warn",
+    "suspicious": "warn"
+  },
+  "plugins": ["typescript", "react", "import", "oxc"],
+  "rules": {
+    "no-unused-vars": "warn",
+    "react/exhaustive-deps": "warn",
+    "react-refresh/only-export-components": [
+      "warn",
+      { "allowConstantExport": true }
+    ]
+  },
+  "ignorePatterns": ["dist", "node_modules"]
+}
+```
+
+> **Note:** oxlint's `import` plugin does **not** implement `import/order`. If you chose Path B, imports won't be auto-grouped/alphabetized — enforce that convention by review or by adding a separate tool (e.g. `prettier-plugin-sort-imports`) if needed.
+
 ### Git hooks
 
 ```bash
@@ -426,19 +465,29 @@ Add to `.husky/pre-commit`:
 npx lint-staged
 ```
 
-Add to `package.json`:
+Add to `package.json` (use the `lint`/`lint:fix`/`lint-staged` lines that match your step 3 path):
 
 ```json
 {
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview"
+  }
+}
+```
+
+<details>
+<summary>Path A — ESLint scripts + lint-staged</summary>
+
+```json
+{
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "lint-staged": {
     "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
@@ -446,6 +495,24 @@ Add to `package.json`:
   }
 }
 ```
+</details>
+
+<details>
+<summary>Path B — oxlint scripts + lint-staged</summary>
+
+```json
+{
+  "scripts": {
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": ["oxlint --fix", "prettier --write"],
+    "*.{json,css,md}": ["prettier --write"]
+  }
+}
+```
+</details>
 
 > **Why `tsc -b --noEmit` (not `tsc --noEmit`)?** The Vite template uses TypeScript project references (`tsconfig.json` → `tsconfig.app.json` + `tsconfig.node.json`). Plain `tsc --noEmit` on the root is a silent no-op here — it typechecks nothing. `tsc -b` builds the referenced projects in build mode, and `--noEmit` keeps it check-only. The `build` script already uses `tsc -b` for the same reason.
 
@@ -456,7 +523,7 @@ Add to `package.json`:
 ```bash
 npm run dev          # app starts, no console errors, theme toggles
 npm run typecheck    # tsc -b --noEmit — clean
-npm run lint         # eslint — clean
+npm run lint         # eslint . (Path A) or oxlint . (Path B) — clean
 npm run build        # tsc -b && vite build — clean
 ```
 
@@ -510,7 +577,13 @@ Refs are **not** inherited — pin each dependency explicitly if you need fixed 
 
 ### Dev — always install
 
-`typescript` `vite` `@vitejs/plugin-react` `eslint` `typescript-eslint` `eslint-plugin-react-hooks` `eslint-plugin-react-refresh` `eslint-plugin-import` `prettier` `prettier-plugin-tailwindcss` `husky` `lint-staged` `@types/node` `@types/react` `@types/react-dom`
+`typescript` `vite` `@vitejs/plugin-react` `prettier` `prettier-plugin-tailwindcss` `husky` `lint-staged` `@types/node` `@types/react` `@types/react-dom`
+
+### Dev — linter (pick one)
+
+**Path A (ESLint, Polarise default):** `eslint` `@eslint/js` `typescript-eslint` `globals` `eslint-plugin-react-hooks` `eslint-plugin-react-refresh` `eslint-plugin-import`
+
+**Path B (oxlint):** `oxlint` (shipped by `create-vite`)
 
 ### Dev — testing
 

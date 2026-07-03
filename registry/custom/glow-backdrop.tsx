@@ -8,6 +8,7 @@ interface GlowBackdropProps {
 function GlowBackdrop({ glowClassName, className }: GlowBackdropProps) {
   return (
     <div
+      data-slot="glow-backdrop"
       className={cn(
         "pointer-events-none absolute inset-0 overflow-hidden",
         className

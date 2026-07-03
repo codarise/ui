@@ -695,7 +695,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
         text="import { CopyButton } from '@/components/ui/copy-button'"
         variant="outline"
       >
-        {(copied) => (copied ? "Copied!" : "Copy import")}
+        {(copied) => copied ? "Copied!" : "Copy import"}
       </CopyButton>
     </Row>
   ),

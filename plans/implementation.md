@@ -17,10 +17,10 @@ registry/
   custom/                           # 9 polarise-specific primitives
     registry.json
     copy-button.tsx, text-shimmer.tsx, ...
-  lib/                              # 2 utility libs
+  lib/                              # 3 utility libs
     registry.json
-    utils.ts, model-colors.ts
-  blocks/                           # 12 composed blocks
+    utils.ts, model-colors.ts, project-themes.ts
+  blocks/                           # 13 composed blocks
     registry.json
     sidebar.tsx, model-select.tsx, ...
   theme/                            # Theme + fonts (CSS, not TSX)
@@ -58,7 +58,7 @@ Place it in the right directory based on type:
 | UI primitive | `registry/ui/` | `registry:ui` | `@/components/ui/<name>` |
 | Custom primitive | `registry/custom/` | `registry:ui` | `@/components/ui/<name>` |
 | Lib | `registry/lib/` | `registry:lib` | `@/lib/<name>` |
-| Block | `registry/blocks/` | `registry:block` | `@/components/ui/<name>` |
+| Block | `registry/blocks/` | `registry:block` | `@/components/<name>` |
 | Theme/font | `registry/theme/` | `registry:theme` | CSS only |
 
 ### 2. Register it in the group's `registry.json`
@@ -154,20 +154,26 @@ Always diff against fe-agentic when syncing a component.
 ### Import rules
 
 **Within `registry/` files (cross-component imports):**
-- Use **relative** imports — never `@/components/ui/...`
-- From a block: `../ui/button`, `../custom/copy-button`, `../lib/utils`
-- From a UI primitive: `./button`, `./dialog`
-- The `@/lib/utils` import is acceptable inside `registry/` files (the manifest generator and shadcn CLI both handle it — it maps to the consumer's `utils.ts`)
+- Use the **`@/` alias** for cross-component imports — `@/components/ui/<name>`, `@/lib/<name>`. These resolve to the consumer's installed paths (shadcn convention) and to the showcase's `registry/` source via the Vite/tsconfig aliases.
+- From a block: `@/components/ui/button`, `@/components/ui/copy-button`, `@/lib/utils`
+- From a UI primitive: `@/components/ui/button` (or `./button` for same-directory siblings)
+- `@/lib/utils`, `@/lib/model-colors`, `@/lib/project-themes` resolve to the consumer's `lib/` — the shadcn convention.
 
 ```tsx
 // CORRECT — in registry/blocks/model-card.tsx
-import { Card, CardContent } from '../ui/card'
-import { getModelColorByName } from '../lib/model-colors'
-import { cn } from '../lib/utils'
+import { Card, CardContent } from "@/components/ui/card"
+import { getModelColorByName } from "@/lib/model-colors"
+import { cn } from "@/lib/utils"
 
-// WRONG — will break for consumers
-import { Card } from '@/components/ui/card'
+// WRONG — `../custom/copy-button` resolves to `components/custom/copy-button` on the
+// consumer side, but custom primitives install to `components/ui/`. Use `@/components/ui/copy-button`.
+import { CopyButton } from "../custom/copy-button"
 ```
+
+**Why not relative?** The `registry/custom/` group is a *source-repo* org convention — custom items
+are `type: registry:ui` and install to the consumer's `components/ui/`. A relative `../custom/<name>`
+import resolves correctly in the showcase (`registry/custom/`) but **breaks for consumers** (resolves
+to `components/custom/`, which doesn't exist). `@/components/ui/...` is consumer-safe and showcase-safe.
 
 **Within `src/` (showcase app):**
 - Use `@/` path alias (maps to `./src/`) or relative paths
@@ -178,10 +184,8 @@ import { Card } from '@/components/ui/card'
 - `data-slot` attributes on all elements (e.g. `data-slot="button"`)
 - `data-variant` / `data-state` / `data-size` for variant-aware styling
 - Unified `radix-ui` import (not `@radix-ui/react-*` packages)
-- `"use client"` directive at the top of client components (not strictly needed for Vite showcase but required for Next.js consumers)
 
 ```tsx
-"use client"
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
@@ -210,10 +214,8 @@ export { MyComponent }
 
 ## Common pitfalls
 
-### 1. `@/` alias in registry files
-Using `@/components/ui/button` inside `registry/` files will break for consumers — the CLI copies the file as-is, and the consumer may not have that exact path. Use relative imports (`./button`, `../ui/button`).
-
-The one exception is `@/lib/utils` — this is a shadcn convention and the CLI/consumers expect it to resolve to their `utils.ts`.
+### 1. Relative `../custom/` imports in registry files
+Using `../custom/copy-button` inside `registry/` files resolves correctly in the showcase but **breaks for consumers** — custom primitives are `type: registry:ui` and install to `components/ui/`, so `../custom/` points at a non-existent `components/custom/`. Use `@/components/ui/<name>` for all cross-component imports; it resolves to the consumer's installed paths (shadcn convention) and to the showcase `registry/` source via aliases. The one lib exception is `@/lib/*` (`utils`, `model-colors`, `project-themes`).
 
 ### 2. Forgetting to regenerate the manifest
 After adding an item to any `registry.json`, run `npm run gen:manifest` (or just `npm run dev` / `npm run build` which trigger it automatically). The showcase reads from the generated manifest, not the registry JSONs directly.
@@ -230,7 +232,7 @@ When you remove a feature (e.g. the `showCloseButton` prop from `DialogFooter`),
 For `registry:ui` items, each file entry should have `"type": "registry:ui"`. For blocks, `"type": "registry:block"`. The manifest generator uses the item-level `type` for install path derivation, but file-level `type` must be consistent for `registry validate`.
 
 ### 6. Blocks should be self-contained
-Blocks must use relative imports (`../ui/`, `../custom/`, `../lib/`) for portability. App-specific coupling (router `Link`, contexts, API clients) must be decoupled — either use plain `<a>` tags (like `sidebar` block) or accept the dependency as a prop (like `page-layout` block's `backButton` prop).
+Blocks install to `@/components/<name>` and must use `@/components/ui/<name>` + `@/lib/<name>` imports for portability (these resolve to the consumer's primitives/lib). App-specific coupling (router `Link`, contexts, API clients) must be decoupled — either use plain `<a>` tags (like `sidebar` block) or accept the dependency as a prop (like `page-layout` block's `backButton` prop).
 
 ---
 
@@ -245,7 +247,7 @@ diff /Users/flx/Documents/GitHub/fe-agentic/src/components/ui/<name>.tsx \
 
 # 2. fe-agentic styling wins — apply its classes
 # 3. Keep new-york structural conventions (function components, data-slot, radix-ui import)
-# 4. Fix any @/components/ui/ imports to relative ./
+# 4. Use @/components/ui/... for cross-component imports (consumer-safe); @/lib/* for lib deps
 # 5. Verify: typecheck + build + lint + registry validate
 ```
 
@@ -271,7 +273,7 @@ npx shadcn@latest list codarise/ui                 # list from CLI
 |----------|-------|---------|
 | ui | 39 | button, dialog, command, attachment, bubble, message |
 | custom | 9 | copy-button, text-shimmer, icon-wrapper, sparklespinner |
-| lib | 2 | utils (cn), model-colors |
+| lib | 3 | utils (cn), model-colors, project-themes |
 | theme | 1 | polarise-theme (+ 2 fonts) |
-| blocks | 12 | sidebar, model-select, upload-dropzone, thinking-display |
-| **Total** | **65** | |
+| blocks | 13 | sidebar, model-select, upload-dropzone, thinking-display |
+| **Total** | **67** | |

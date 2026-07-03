@@ -39,7 +39,7 @@ function ChatMessageRowComponent({
   contentClassName,
 }: ChatMessageRowProps) {
   return (
-    <Message align={align} className={className}>
+    <Message data-slot="chat-message-row" align={align} className={className}>
       {avatar && (
         <MessageAvatar>
           {avatar.src ? (

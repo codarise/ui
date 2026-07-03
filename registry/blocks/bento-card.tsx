@@ -17,16 +17,8 @@ import { cn } from "@/lib/utils"
 
 export type GradientVariant = (typeof PROJECT_THEMES)[number]["id"]
 
-const FALLBACK_THEME: ProjectTheme = {
-  id: "ocean-blue",
-  name: "Ocean Blue",
-  gradient: "bg-gradient-to-t from-cyan-400 via-blue-500 to-blue-600",
-  icon: "Folder",
-  textColor: "text-white",
-}
-
 function getTheme(id: GradientVariant): ProjectTheme {
-  return getThemeById(id) ?? PROJECT_THEMES[0] ?? FALLBACK_THEME
+  return getThemeById(id) ?? PROJECT_THEMES[0]!
 }
 
 export interface BentoCardProps {
@@ -126,7 +118,7 @@ function BentoCardHeader({
         <Icon
           className={cn(
             "size-10 stroke-[1.25] opacity-10 drop-shadow-md",
-            "transition-all duration-300 ease-[var(--ease-out)] pointer-fine:group-hover:opacity-100",
+            "transition-opacity duration-300 ease-[var(--ease-out)] pointer-fine:group-hover:opacity-100",
             theme?.textColor,
             featured && "opacity-100"
           )}
@@ -154,6 +146,7 @@ export function BentoCard({
 
   return (
     <Card
+      data-slot="bento-card"
       interactive={hasAction}
       className={cn(
         hasAction && [

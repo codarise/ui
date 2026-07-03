@@ -16,6 +16,7 @@ export function Stepper({ steps, currentIndex, className }: StepperProps) {
 
   return (
     <div
+      data-slot="stepper"
       className={cn(
         "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
         className
@@ -26,7 +27,7 @@ export function Stepper({ steps, currentIndex, className }: StepperProps) {
           <span
             key={step.id}
             className={cn(
-              "h-1.5 rounded-full transition-all",
+              "h-1.5 rounded-full transition-[width,background-color]",
               index === currentIndex
                 ? "w-8 bg-primary"
                 : index < currentIndex
