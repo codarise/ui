@@ -11,6 +11,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -277,16 +278,22 @@ export function SidebarNav({
   className,
 }: SidebarNavProps) {
   const { isOpen } = useSidebar()
-  const [drilledGroup, setDrilledGroup] = useState<number | null>(null)
+  const groupsRef = useRef(groups)
+  groupsRef.current = groups
+  const [drilledGroup, setDrilledGroup] = useState<number | null>(() => {
+    if (!activeHref) return null
+    const idx = groups.findIndex((group) => groupContainsActive(group, activeHref))
+    return idx === -1 ? null : idx
+  })
   const [exitingGroup, setExitingGroup] = useState<number | null>(null)
   const [userInteracted, setUserInteracted] = useState(false)
   const isCollapsed = !isOpen
 
   useEffect(() => {
     if (userInteracted || !activeHref) return
-    const index = groups.findIndex((group) => groupContainsActive(group, activeHref))
-    setDrilledGroup((current) => (index === -1 ? current : index))
-  }, [activeHref, groups, userInteracted])
+    const idx = groupsRef.current.findIndex((group) => groupContainsActive(group, activeHref))
+    setDrilledGroup((current) => (idx === -1 ? current : idx))
+  }, [activeHref, userInteracted])
 
   const handleDrillIn = (index: number) => {
     setExitingGroup(null)
