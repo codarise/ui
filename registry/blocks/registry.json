@@ -238,7 +238,7 @@
       "name": "sidebar",
       "type": "registry:block",
       "title": "Sidebar",
-      "description": "Complete sidebar system: provider with localStorage + breakpoint tracking, collapsible shell, header (logo slots), nav (groups + items with active state), footer (user menu dropdown), mobile sheet, and toggle button. Uses plain <a> tags — swap for your router's Link. Wire up: pass groups + activeHref to SidebarNav, user + menuItems + onLogout to SidebarFooter.",
+      "description": "Complete sidebar system: provider with localStorage + breakpoint tracking, collapsible shell, header (logo slots), nav (groups + items with active state), footer (User pill with avatar + more-dots affordance + optional notifications bell), mobile sheet, and toggle button. Uses plain <a> tags — swap for your router's Link. Wire up: pass groups + activeHref to SidebarNav, user + menuItems + onLogout + notifications to SidebarFooter. The footer also accepts a notificationsNode slot to drop in a richer notification experience (e.g. the notifications block's NotificationBell) without coupling the sidebar to a specific implementation.",
       "dependencies": [
         "lucide-react"
       ],
@@ -254,6 +254,48 @@
       "files": [
         {
           "path": "sidebar.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "notifications",
+      "type": "registry:block",
+      "title": "Notification Bell",
+      "description": "A self-contained notifications system: NotificationBell (popover trigger with unread badge + new-notification ping), NotificationCenter (grouped Today/Yesterday/Earlier list with mark-all-as-read), NotificationItem (type-aware icon, hover-to-read, action buttons), NotificationEmpty, and helpers. Framework-agnostic and data-driven — pass notifications + unreadCount + onMarkAsRead/onMarkAllAsRead via props (no router/react-query coupling). Wire the bell into the sidebar via SidebarFooter's notificationsNode slot, or use standalone. The compact `icon` variant matches the sidebar footer bell styling.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "codarise/ui/badge",
+        "codarise/ui/button",
+        "codarise/ui/icon-wrapper",
+        "codarise/ui/popover",
+        "codarise/ui/skeleton"
+      ],
+      "files": [
+        {
+          "path": "notifications/notification-bell.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "notifications/notification-center.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "notifications/notification-item.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "notifications/notification-empty.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "notifications/notification-utils.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "notifications/types.ts",
           "type": "registry:block"
         }
       ]
