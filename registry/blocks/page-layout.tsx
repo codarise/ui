@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -7,35 +7,34 @@ import { cn } from "@/lib/utils"
 interface PageLayoutProps {
   children: ReactNode
   className?: string
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "full" | "none"
-  padding?: "none" | "sm" | "md" | "lg"
+  maxWidth?: "narrow" | "default" | "wide" | "full"
+  padding?: "none" | "sm" | "default"
 }
 
 export function PageLayout({
   children,
   className,
-  maxWidth = "2xl",
-  padding = "lg",
+  maxWidth = "default",
+  padding = "default",
 }: PageLayoutProps) {
   const maxWidthClasses = {
-    sm: "max-w-2xl mx-auto",
-    md: "max-w-4xl mx-auto",
-    lg: "max-w-6xl mx-auto",
-    xl: "max-w-7xl mx-auto",
-    "2xl": "max-w-screen-2xl",
+    narrow: "max-w-3xl mx-auto",
+    default: "max-w-5xl mx-auto",
+    wide: "max-w-7xl mx-auto",
     full: "max-w-none",
-    none: "",
   }
 
   const paddingClasses = {
     none: "",
-    sm: "px-4 py-4",
-    md: "px-6 py-6",
-    lg: "px-4 py-6 sm:px-6 sm:py-6 lg:px-14 lg:py-14",
+    sm: "px-4 py-4 sm:px-6",
+    default: "px-4 py-6 sm:px-6 lg:px-10",
   }
 
   return (
-    <div data-slot="page-layout" className="flex min-h-0 flex-1 flex-col">
+    <div
+      data-slot="page-layout"
+      className="flex min-h-0 flex-1 flex-col antialiased"
+    >
       <div
         className={cn(
           "mx-auto flex min-h-0 w-full flex-1 flex-col",
@@ -54,10 +53,17 @@ interface PageHeaderProps {
   title: string
   description?: string
   children?: ReactNode
-  /** `true` = browser back; or a custom control (e.g. `<Link>` with search params). */
+  /** `true` = default back button; or a custom control (e.g. `<Link>` with search params). */
   backButton?: boolean | ReactNode
+  /**
+   * Called when the default back button is clicked. Defaults to
+   * `window.history.back()`. Pass a router-aware handler for SPAs.
+   */
+  onBack?: () => void
   className?: string
+  /** Eyebrow label rendered above the title (e.g. breadcrumb / project name). */
   subItem?: ReactNode
+  /** Leading icon rendered beside the title. */
   icon?: ReactNode
 }
 
@@ -67,57 +73,59 @@ export function PageHeader({
   description,
   children,
   backButton,
+  onBack,
   className,
   icon,
 }: PageHeaderProps) {
   const showBackButton = backButton != null && backButton !== false
+  const handleBack = onBack ?? (() => window.history.back())
 
   return (
     <div
       data-slot="page-header"
       className={cn(
-        "flex flex-col gap-4 antialiased lg:flex-row lg:items-start lg:justify-between",
-        "mb-5 sm:mb-6 lg:mb-8",
+        "flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
+        "mb-6 lg:mb-8",
         className
       )}
     >
-      {showBackButton &&
-        (backButton === true ? (
-          <Button
-            variant="outline"
-            size="icon"
-            type="button"
-            onClick={() => window.history.back()}
-          >
-            <ArrowLeft className="size-4" />
-          </Button>
-        ) : (
-          backButton
-        ))}
-      <div className="flex-1 space-y-2 overflow-hidden">
-        <div className="flex items-center items-start gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        {showBackButton &&
+          (backButton === true ? (
+            <Button
+              variant="outline"
+              size="icon"
+              type="button"
+              onClick={handleBack}
+              className="group shrink-0 transition-transform duration-150 ease-out active:scale-[0.96]"
+              aria-label="Go back"
+            >
+              <ChevronLeft className="size-4 transition-transform duration-150 ease-out group-hover:-translate-x-0.5" />
+            </Button>
+          ) : (
+            backButton
+          ))}
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {subItem && (
-            <div className="flex items-center gap-2 font-medium">
-              <span className="text-xs text-muted-foreground">{subItem}</span>
-            </div>
+            <span className="text-xs font-medium text-muted-foreground">
+              {subItem}
+            </span>
           )}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3">
-              {icon}
-              <h1 className="line-clamp-1 truncate text-lg font-medium sm:text-xl lg:text-2xl lg:leading-tight">
-                {title}
-              </h1>
-            </div>
-            {description && (
-              <p className="line-clamp-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
-                {description}
-              </p>
-            )}
+          <div className="flex items-center gap-2.5">
+            {icon}
+            <h1 className="text-balance text-xl font-medium tracking-tight sm:text-2xl">
+              {title}
+            </h1>
           </div>
+          {description && (
+            <p className="max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base">
+              {description}
+            </p>
+          )}
         </div>
       </div>
       {children && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:flex-shrink-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:shrink-0">
           {children}
         </div>
       )}
@@ -151,12 +159,12 @@ export function PageSection({
       {(title || description) && (
         <div className="mb-4 sm:mb-6">
           {title && (
-            <h2 className="mb-2 text-base font-medium tracking-tight sm:text-lg">
+            <h2 className="mb-2 text-balance text-base font-medium tracking-tight sm:text-lg">
               {title}
             </h2>
           )}
           {description && (
-            <p className="text-sm text-muted-foreground sm:text-base">
+            <p className="text-pretty text-sm text-muted-foreground sm:text-base">
               {description}
             </p>
           )}
@@ -191,7 +199,14 @@ export function PageContent({
     <div
       data-slot="page-content"
       className={cn(
-        enterAnimation && "animate-in fade-in",
+        enterAnimation && [
+          "[&>*]:animate-in [&>*]:fade-in [&>*]:slide-in-from-bottom-2 [&>*]:fill-mode-both",
+          "[&>*:nth-child(2)]:delay-100",
+          "[&>*:nth-child(3)]:delay-200",
+          "[&>*:nth-child(4)]:delay-300",
+          "[&>*:nth-child(5)]:delay-400",
+          "[&>*:nth-child(6)]:delay-500",
+        ],
         spacingClasses[spacing],
         className
       )}

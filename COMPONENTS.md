@@ -78,6 +78,7 @@ Polarise-specific visuals in `registry/custom/`. Compose on top of the standard 
 | `marker` | Timeline node with separator/border variants | Foundation for `chat-marker` and timeline UIs. |
 | `stepper` | Compact horizontal step progress (wizard steps) | Pure presentational. |
 | `search-input` | Input with leading search icon, controlled `value`/`onChange` | Depends on `input`. |
+| `theme-toggle` | Dark / light / system mode switcher | Self-contained — persists to `localStorage` (`theme` key) and toggles `.dark`/`.light` on `<html>`. Works with or without a `ThemeProvider`; shares the same storage key + DOM class convention as the documented provider so they stay in sync. Ported from fe-agentic. |
 
 ---
 
@@ -94,7 +95,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 | `chat-bubble` | Role-aware chat bubble wrapper (user, assistant, system, error) | Depends on `bubble`. |
 | `chat-marker` | Chat timeline marker with optional leading icon | Depends on `marker`. |
 | `chat-message-row` | Shared chat row shell aligning avatar/header/content/footer | Framework-agnostic — map any message type to it. Depends on `message`. |
-| `page-layout` | `PageLayout`, `PageHeader` (with back button), `PageSection`, `PageContent` | Router-agnostic. Depends on `button`. Use for consistent page structure. |
+| `page-layout` | `PageLayout`, `PageHeader` (with back button), `PageSection`, `PageContent` | Router-agnostic. Depends on `button`. `PageHeader` back button uses a `ChevronLeft` with a directional hover nudge + scale-on-press; pass `onBack` for router-aware navigation (defaults to `window.history.back()`). `maxWidth`: `narrow`/`default`/`wide`/`full`. `padding`: `none`/`sm`/`default`. |
 | `thinking-display` | Collapsible AI reasoning panel | Streaming-aware auto-open/collapse, shimmer label, scroll fade, copy button. Depends on `copy-button`, `text-shimmer`. |
 | `sidebar` | Full app sidebar: provider + collapsible shell + header/nav/footer + mobile sheet + toggle | Uses plain `<a>` — swap for your router's `Link`. Wire `groups` + `activeHref` to `SidebarNav`, `user` (+ `avatarUrl`) + `menuItems` + `onLogout` + `notifications` to `SidebarFooter`. Footer is a user pill (avatar + more-dots affordance) with an optional notifications bell. Pass a `notificationsNode` to `SidebarFooter` to drop in a richer bell (e.g. the `notifications` block's `NotificationBell`) without coupling the sidebar to a specific implementation. |
 | `notifications` | Notifications system: `NotificationBell` (popover trigger + unread badge + new-notification ping), `NotificationCenter` (grouped Today/Yesterday/Earlier list + mark-all-as-read), `NotificationItem`, `NotificationEmpty`, helpers | Framework-agnostic and data-driven — pass `notifications` + `unreadCount` + `onMarkAsRead` / `onMarkAllAsRead` via props (no router/react-query/date-fns coupling). Map your API response onto `NotificationItemData`. The compact `icon` variant is styled to match the `sidebar` footer bell — drop it straight into `SidebarFooter.notificationsNode`. Depends on `badge`, `button`, `icon-wrapper`, `popover`, `skeleton`. |
@@ -144,6 +145,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 - **Forms**: `form` + `input`/`textarea`/`select`/`checkbox`/`switch`/`slider`/`calendar`; addons via `input-group`; search via `search-input`.
 - **Feedback**: transient → `sonner`; inline callout → `alert`; progress → `progress`; copy affordance → `copy-button`; in-app notification center + bell → `notifications` (drop the bell into `sidebar` via `SidebarFooter.notificationsNode`).
 - **Visual polish**: glow → `glow-backdrop`; shimmer text → `text-shimmer`; icon emphasis → `icon-wrapper`; shortcuts → `kbd`.
+- **Theming**: dark/light/system switch → `theme-toggle` (self-contained; pair with the documented `ThemeProvider`).
 
 ---
 
