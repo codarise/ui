@@ -1,5 +1,6 @@
 import * as React from "react"
 import {
+  ArrowLeft,
   ChevronRight,
   CircleAlert,
   Database,
@@ -530,6 +531,157 @@ function NotificationsPreview() {
 }
 
 /**
+ * A realistic app-shell demo combining `sidebar` + `page-layout` + `card`.
+ * Showcases PageHeader (back button, title, description, actions),
+ * PageSection, and the staggered PageContent enter animation.
+ */
+function ShowcaseLayout() {
+  const groups: NavigationGroup[] = [
+    {
+      title: "Project",
+      icon: LayoutGrid,
+      items: [
+        { name: "Dashboard", href: "/projects/1", icon: LayoutGrid, exact: true },
+        { name: "Agents", href: "/projects/1/agents", icon: Sparkles, badge: "3" },
+        { name: "Members", href: "/projects/1/members", icon: Users },
+      ],
+    },
+    {
+      title: "Settings",
+      icon: Settings,
+      items: [
+        { name: "API Keys", href: "/projects/1/api-keys", icon: Key },
+        { name: "Integrations", href: "/projects/1/integrations", icon: Settings },
+      ],
+    },
+  ]
+
+  const stats = [
+    { label: "Total agents", value: "12" },
+    { label: "Active runs", value: "4" },
+    { label: "Tokens used", value: "1.2M" },
+    { label: "Avg latency", value: "420ms" },
+  ]
+
+  const agents = [
+    {
+      name: "research-assistant",
+      model: "llama-3.1-405b",
+      updated: "updated 2h ago",
+      icon: Sparkles,
+      badge: "Active" as const,
+      badgeVariant: "secondary" as const,
+    },
+    {
+      name: "code-reviewer",
+      model: "mistral-medium",
+      updated: "updated 1d ago",
+      icon: Terminal,
+      badge: "Idle" as const,
+      badgeVariant: "outline" as const,
+    },
+  ]
+
+  return (
+    <div className="w-full overflow-hidden rounded-lg border border-border">
+      <SidebarProvider defaultOpen>
+        <div className="flex h-[28rem]">
+          <Sidebar className="!relative !w-60 !translate-x-0 border-r border-border">
+            <SidebarHeader
+              logo={
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  codarise<span className="text-muted-foreground">-ui</span>
+                </span>
+              }
+            />
+            <ScrollArea className="min-h-0 flex-1">
+              <SidebarNav groups={groups} activeHref="/projects/1/agents" />
+            </ScrollArea>
+            <SidebarFooter
+              user={{
+                name: "Felix Höbel",
+                initials: "FH",
+                avatarUrl: "https://github.com/felixhoebel.png",
+                roleLabel: "Owner in Codarise",
+              }}
+              menuItems={[
+                { label: "Profile", href: "/settings", icon: User },
+                { label: "Billing", href: "/billing", icon: Mail },
+              ]}
+              onLogout={() => {}}
+            />
+          </Sidebar>
+
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <PageLayout maxWidth="none" padding="sm" className="h-full">
+              <PageHeader
+                backButton={
+                  <Button variant="outline" size="icon-lg" type="button">
+                    <ArrowLeft className="size-4" />
+                  </Button>
+                }
+                title="Agents"
+                description="Deploy, monitor, and iterate on your AI agents."
+              >
+                <Button variant="outline" size="sm">
+                  Import
+                </Button>
+                <Button size="sm">
+                  <Sparkles className="size-4" />
+                  New agent
+                </Button>
+              </PageHeader>
+
+              <PageContent spacing="sm">
+                <PageSection
+                  title="Overview"
+                  description="Activity across all agents this week."
+                >
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {stats.map((s) => (
+                      <Card key={s.label} className="gap-1 p-3">
+                        <p className="text-xs text-muted-foreground">{s.label}</p>
+                        <p className="text-lg font-semibold">{s.value}</p>
+                      </Card>
+                    ))}
+                  </div>
+                </PageSection>
+
+                <PageSection
+                  title="Recent agents"
+                  description="Recently updated agents in this project."
+                >
+                  <div className="grid gap-3">
+                    {agents.map((a) => (
+                      <Card key={a.name} className="gap-0 p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <IconWrapper icon={a.icon} />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">
+                                {a.name}
+                              </p>
+                              <p className="truncate text-xs text-muted-foreground">
+                                {a.model} · {a.updated}
+                              </p>
+                            </div>
+                          </div>
+                          <Badge variant={a.badgeVariant}>{a.badge}</Badge>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </PageSection>
+              </PageContent>
+            </PageLayout>
+          </div>
+        </div>
+      </SidebarProvider>
+    </div>
+  )
+}
+
+/**
  * Map of item name → preview component.
  * Items absent from this map render a tasteful placeholder in the showcase.
  * Add a component to registry.json and it shows up automatically; author a
@@ -983,20 +1135,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
       </ChatMessageRow>
     </div>
   ),
-  "page-layout": () => (
-    <div className="w-full rounded-lg border border-border p-3">
-      <PageLayout maxWidth="none" padding="sm" className="min-h-0">
-        <PageHeader title="Settings" description="Manage your preferences" />
-        <PageContent spacing="sm">
-          <PageSection title="Profile" description="Your account information">
-            <div className="rounded-md border border-border p-3 text-xs text-muted-foreground">
-              Profile settings go here
-            </div>
-          </PageSection>
-        </PageContent>
-      </PageLayout>
-    </div>
-  ),
+  "page-layout": ShowcaseLayout,
   "thinking-display": () => (
     <div className="w-full space-y-4">
       <ThinkingDisplay
