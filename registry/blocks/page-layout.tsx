@@ -35,7 +35,10 @@ export function PageLayout({
   }
 
   return (
-    <div data-slot="page-layout" className="flex min-h-0 flex-1 flex-col">
+    <div
+      data-slot="page-layout"
+      className="flex min-h-0 flex-1 flex-col antialiased"
+    >
       <div
         className={cn(
           "mx-auto flex min-h-0 w-full flex-1 flex-col",
@@ -76,7 +79,7 @@ export function PageHeader({
     <div
       data-slot="page-header"
       className={cn(
-        "flex flex-col gap-4 antialiased lg:flex-row lg:items-start lg:justify-between",
+        "flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
         "mb-5 sm:mb-6 lg:mb-8",
         className
       )}
@@ -85,9 +88,10 @@ export function PageHeader({
         (backButton === true ? (
           <Button
             variant="outline"
-            size="icon"
+            size="icon-lg"
             type="button"
             onClick={() => window.history.back()}
+            className="active:scale-[0.96]"
           >
             <ArrowLeft className="size-4" />
           </Button>
@@ -95,7 +99,7 @@ export function PageHeader({
           backButton
         ))}
       <div className="flex-1 space-y-2 overflow-hidden">
-        <div className="flex items-center items-start gap-4">
+        <div className="flex items-start gap-4">
           {subItem && (
             <div className="flex items-center gap-2 font-medium">
               <span className="text-xs text-muted-foreground">{subItem}</span>
@@ -109,7 +113,7 @@ export function PageHeader({
               </h1>
             </div>
             {description && (
-              <p className="line-clamp-2 max-w-3xl text-sm text-muted-foreground sm:text-base">
+              <p className="line-clamp-2 max-w-3xl text-pretty text-sm text-muted-foreground sm:text-base">
                 {description}
               </p>
             )}
@@ -151,12 +155,12 @@ export function PageSection({
       {(title || description) && (
         <div className="mb-4 sm:mb-6">
           {title && (
-            <h2 className="mb-2 text-base font-medium tracking-tight sm:text-lg">
+            <h2 className="mb-2 text-balance text-base font-medium tracking-tight sm:text-lg">
               {title}
             </h2>
           )}
           {description && (
-            <p className="text-sm text-muted-foreground sm:text-base">
+            <p className="text-pretty text-sm text-muted-foreground sm:text-base">
               {description}
             </p>
           )}
@@ -191,7 +195,14 @@ export function PageContent({
     <div
       data-slot="page-content"
       className={cn(
-        enterAnimation && "animate-in fade-in",
+        enterAnimation && [
+          "[&>*]:animate-in [&>*]:fade-in [&>*]:slide-in-from-bottom-2 [&>*]:fill-mode-both",
+          "[&>*:nth-child(2)]:delay-100",
+          "[&>*:nth-child(3)]:delay-200",
+          "[&>*:nth-child(4)]:delay-300",
+          "[&>*:nth-child(5)]:delay-400",
+          "[&>*:nth-child(6)]:delay-500",
+        ],
         spacingClasses[spacing],
         className
       )}
