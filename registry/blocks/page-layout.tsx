@@ -113,7 +113,7 @@ export function PageHeader({
           )}
           <div className="flex items-center gap-2.5">
             {icon}
-            <h1 className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
+            <h1 className="text-balance text-xl font-medium tracking-tight sm:text-2xl">
               {title}
             </h1>
           </div>
