@@ -243,7 +243,7 @@ export function SidebarHeader({
                 {collapsedLogo ?? (
                   <Badge
                     variant="outline"
-                    className="text-brand-gradient flex size-8 cursor-pointer items-center justify-center rounded-full text-xs"
+                    className="text-brand-gradient flex size-9 cursor-pointer items-center justify-center rounded-full text-xs"
                   >
                     D
                   </Badge>
