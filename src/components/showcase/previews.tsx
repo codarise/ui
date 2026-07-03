@@ -1,6 +1,5 @@
 import * as React from "react"
 import {
-  ArrowLeft,
   ChevronRight,
   CircleAlert,
   Database,
@@ -613,13 +612,10 @@ function ShowcaseLayout() {
           </Sidebar>
 
           <div className="min-w-0 flex-1 overflow-hidden">
-            <PageLayout maxWidth="none" padding="sm" className="h-full">
+            <PageLayout maxWidth="full" padding="sm" className="h-full">
               <PageHeader
-                backButton={
-                  <Button variant="outline" size="icon-lg" type="button">
-                    <ArrowLeft className="size-4" />
-                  </Button>
-                }
+                backButton
+                onBack={() => {}}
                 title="Agents"
                 description="Deploy, monitor, and iterate on your AI agents."
               >
