@@ -51,6 +51,11 @@ export interface NavigationGroup {
   title: string
   icon?: ComponentType<{ className?: string }>
   items: NavigationItem[]
+  /**
+   * When set, the group trigger renders as a link and navigates to this href
+   * while also drilling into the group in a single click.
+   */
+  href?: string
   /** When true, group starts collapsed. */
   defaultClosed?: boolean
 }
@@ -265,6 +270,8 @@ export function SidebarHeader({
 
 export interface SidebarNavProps {
   groups: NavigationGroup[]
+  /** Optional top-level items rendered above the groups (always visible). */
+  items?: NavigationItem[]
   /** Current path used for active-item highlighting. */
   activeHref?: string
   onItemClick?: () => void
@@ -273,6 +280,7 @@ export interface SidebarNavProps {
 
 export function SidebarNav({
   groups,
+  items,
   activeHref = "",
   onItemClick,
   className,
@@ -318,6 +326,19 @@ export function SidebarNav({
         data-slot="sidebar-nav"
         className={cn("flex-1 space-y-3 px-3 pb-3", className)}
       >
+        {items?.length ? (
+          <div className="space-y-1">
+            {items.map((item) => (
+              <SidebarItem
+                key={item.href}
+                item={item}
+                isCollapsed
+                activeHref={activeHref}
+                onClick={onItemClick}
+              />
+            ))}
+          </div>
+        ) : null}
         {groups.map((group, index) => (
           <div key={`${group.title}-${index}`} className="space-y-1">
             {group.items.map((item) => (
@@ -343,6 +364,18 @@ export function SidebarNav({
       data-slot="sidebar-nav"
       className={cn("flex-1 px-3 pb-5", className)}
     >
+      {items?.length ? (
+        <div className="space-y-1 pb-3">
+          {items.map((item) => (
+            <SidebarItem
+              key={item.href}
+              item={item}
+              activeHref={activeHref}
+              onClick={onItemClick}
+            />
+          ))}
+        </div>
+      ) : null}
       <div className="relative grid overflow-hidden [grid-template-areas:'stack']">
         <div
           onTransitionEnd={handleTransitionEnd}
@@ -359,6 +392,7 @@ export function SidebarNav({
             <SidebarGroupTrigger
               key={`${group.title}-${index}`}
               group={group}
+              activeHref={activeHref}
               onDrillIn={() => handleDrillIn(index)}
             />
           ))}
@@ -393,35 +427,45 @@ export function SidebarNav({
 
 interface SidebarGroupTriggerProps {
   group: NavigationGroup
+  activeHref?: string
   onDrillIn: () => void
 }
 
 function SidebarGroupTrigger({
   group,
+  activeHref = "",
   onDrillIn,
 }: SidebarGroupTriggerProps) {
   const Icon = group.icon
+  const active = group.href ? isHrefActive(group.href, activeHref) : false
+  const Trigger = group.href ? "a" : "button"
   return (
     <div className="w-full">
-      <button
-        type="button"
+      <Trigger
+        {...(group.href ? { href: group.href } : { type: "button" })}
         onClick={onDrillIn}
         className={cn(
           "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 transition-[color,background-color] duration-200",
           "cursor-pointer hover:bg-muted/50 hover:text-accent-foreground",
-          "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+          active && "bg-muted/50 text-accent-foreground"
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
           {Icon ? (
-            <Icon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-foreground" />
+            <Icon className={cn(
+              "size-4 shrink-0 transition-colors",
+              active
+                ? "text-foreground/50"
+                : "text-muted-foreground group-hover:text-accent-foreground"
+            )} />
           ) : null}
           <span className="truncate text-sm font-medium text-foreground">
             {group.title}
           </span>
         </span>
         <ChevronRight className="size-4 shrink-0 text-foreground/25 group-hover:text-accent-foreground" />
-      </button>
+      </Trigger>
     </div>
   )
 }
@@ -487,15 +531,19 @@ interface SidebarItemProps {
   onClick?: () => void
 }
 
-function isItemActive(item: NavigationItem, activeHref: string): boolean {
-  if (item.exact) return activeHref === item.href
-  if (activeHref === item.href) return true
-  if (item.href === "/") return false
-  if (activeHref.startsWith(item.href)) {
-    const nextChar = activeHref.charAt(item.href.length)
+function isHrefActive(href: string, activeHref: string, exact = false): boolean {
+  if (exact) return activeHref === href
+  if (activeHref === href) return true
+  if (href === "/") return false
+  if (activeHref.startsWith(href)) {
+    const nextChar = activeHref.charAt(href.length)
     return nextChar === "/" || nextChar === "?" || nextChar === ""
   }
   return false
+}
+
+function isItemActive(item: NavigationItem, activeHref: string): boolean {
+  return isHrefActive(item.href, activeHref, item.exact)
 }
 
 function itemContainsActive(item: NavigationItem, activeHref: string): boolean {
@@ -504,6 +552,7 @@ function itemContainsActive(item: NavigationItem, activeHref: string): boolean {
 }
 
 function groupContainsActive(group: NavigationGroup, activeHref: string): boolean {
+  if (group.href && isHrefActive(group.href, activeHref)) return true
   return group.items.some((item) => itemContainsActive(item, activeHref))
 }
 
