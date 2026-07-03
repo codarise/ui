@@ -118,7 +118,7 @@ function BentoCardHeader({
         <Icon
           className={cn(
             "size-10 stroke-[1.25] opacity-10 drop-shadow-md",
-            "transition-opacity duration-300 ease-[var(--ease-out)] pointer-fine:group-hover:opacity-100",
+            "transition-all duration-300 ease-[var(--ease-out)] pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:scale-[1.05]",
             theme?.textColor,
             featured && "opacity-100"
           )}
@@ -150,7 +150,6 @@ export function BentoCard({
       interactive={hasAction}
       className={cn(
         hasAction && [
-          "pointer-fine:hover:scale-[1.005]",
           "transition-[box-shadow,border-color,transform] duration-300 ease-[var(--ease-out)]",
         ],
         className
