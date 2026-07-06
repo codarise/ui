@@ -25,6 +25,7 @@ function registryAliases(): Array<{ find: string; replacement: string }> {
   return [
     // Registry lib files → registry/lib/
     { find: "@/lib/utils", replacement: path.join(root, "registry/lib/utils") },
+    { find: "@/lib/initials", replacement: path.join(root, "registry/lib/initials") },
     { find: "@/lib/model-colors", replacement: path.join(root, "registry/lib/model-colors") },
     { find: "@/lib/project-themes", replacement: path.join(root, "registry/lib/project-themes") },
     // Custom UI components → registry/custom/

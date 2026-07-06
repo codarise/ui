@@ -235,6 +235,51 @@
       ]
     },
     {
+      "name": "domain-tenant-switcher",
+      "type": "registry:block",
+      "title": "Domain / Tenant Switcher",
+      "description": "A large popover switcher for domains and their tenants. Global search filters both lists at once (fuzzy); left column lists domains with avatar, role badge, and settings gear; right column lists tenants of the selected domain. Clicking a tenant switches context and closes the popover. Includes per-column loading skeletons, error retry, empty states, keyboard nav (↑↓/Enter/Esc), and a custom-trigger slot. Framework-agnostic — pass data + callbacks (onDomainChange/onTenantChange/onCreate*/onOpen*Settings).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "codarise/ui/avatar",
+        "codarise/ui/badge",
+        "codarise/ui/button",
+        "codarise/ui/input",
+        "codarise/ui/popover",
+        "codarise/ui/skeleton",
+        "codarise/ui/tooltip",
+        "codarise/lib/initials"
+      ],
+      "files": [
+        {
+          "path": "domain-tenant-switcher.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "domain-tenant-switcher/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "domain-tenant-switcher/helpers.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "domain-tenant-switcher/domain-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "domain-tenant-switcher/tenant-list.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "domain-tenant-switcher/switcher-content.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "sidebar",
       "type": "registry:block",
       "title": "Sidebar",
@@ -249,7 +294,8 @@
         "codarise/ui/dropdown-menu",
         "codarise/ui/scroll-area",
         "codarise/ui/sheet",
-        "codarise/ui/tooltip"
+        "codarise/ui/tooltip",
+        "codarise/lib/initials"
       ],
       "files": [
         {
