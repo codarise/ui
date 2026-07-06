@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { getInitials } from "@/lib/initials"
 import { cn } from "@/lib/utils"
 
 /* ------------------------------------------------------------------ */
@@ -63,7 +64,11 @@ export interface NavigationGroup {
 export interface SidebarUser {
   name: string
   email?: string
-  initials: string
+  /**
+   * Initials shown in the avatar fallback. When omitted, they are
+   * auto-derived from `name` via `getInitials` (e.g. "Felix Höbel" → "FH").
+   */
+  initials?: string
   /** Optional avatar image URL. Falls back to initials. */
   avatarUrl?: string
   /** Label shown under the name (e.g. "Admin in Project X"). */
@@ -684,12 +689,14 @@ export function SidebarFooter({
     if (isMobile) close()
   }
 
+  const initials = user.initials ?? getInitials(user.name)
+
   const avatar = (
     <Avatar size="sm">
       {user.avatarUrl ? (
         <AvatarImage src={user.avatarUrl} alt={user.name} />
       ) : null}
-      <AvatarFallback>{user.initials}</AvatarFallback>
+      <AvatarFallback>{initials}</AvatarFallback>
     </Avatar>
   )
 
@@ -698,7 +705,7 @@ export function SidebarFooter({
       {user.avatarUrl ? (
         <AvatarImage src={user.avatarUrl} alt={user.name} />
       ) : null}
-      <AvatarFallback>{user.initials}</AvatarFallback>
+      <AvatarFallback>{initials}</AvatarFallback>
     </Avatar>
   )
 

@@ -43,6 +43,18 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "initials",
+      "type": "registry:lib",
+      "title": "Initials",
+      "description": "Derive up to two uppercase initials from a name (\"Felix Höbel\" → \"FH\", \"Codarise\" → \"CO\"). Shared util used by avatar fallbacks in the sidebar and domain-tenant-switcher so every component derives initials the same way.",
+      "files": [
+        {
+          "path": "initials.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }

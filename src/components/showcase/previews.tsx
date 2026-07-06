@@ -199,6 +199,11 @@ import { LoadingState } from "../../../registry/blocks/loading-state"
 import { ThinkingDisplay } from "../../../registry/blocks/thinking-display"
 import { UploadDropzone } from "../../../registry/blocks/upload-dropzone"
 import {
+  DomainTenantSwitcher,
+  type Domain,
+  type Tenant,
+} from "../../../registry/blocks/domain-tenant-switcher"
+import {
   NotificationBell,
   NotificationCenter,
   type NotificationItemData,
@@ -673,6 +678,60 @@ function ShowcaseLayout() {
           </div>
         </div>
       </SidebarProvider>
+    </div>
+  )
+}
+
+const MOCK_DOMAINS: Domain[] = [
+  {
+    id: "codarise",
+    name: "Codarise",
+    avatar: "https://github.com/codarise.png",
+    role: "Owner",
+  },
+  {
+    id: "acme",
+    name: "Acme Inc",
+    avatar: "https://github.com/github.png",
+    role: "Admin",
+  },
+  {
+    id: "sidekick",
+    name: "Sidekick Labs",
+    role: "Member",
+  },
+]
+
+const MOCK_TENANTS: Tenant[] = [
+  { id: "codarise-prod", domainId: "codarise", name: "Production" },
+  { id: "codarise-staging", domainId: "codarise", name: "Staging" },
+  { id: "codarise-dev", domainId: "codarise", name: "Development" },
+  { id: "acme-prod", domainId: "acme", name: "Production" },
+  { id: "acme-eu", domainId: "acme", name: "EU Region" },
+  { id: "sidekick-main", domainId: "sidekick", name: "Main" },
+]
+
+function DomainTenantSwitcherPreview() {
+  const [domainId, setDomainId] = React.useState("codarise")
+  const [tenantId, setTenantId] = React.useState("codarise-prod")
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <DomainTenantSwitcher
+        domains={MOCK_DOMAINS}
+        tenants={MOCK_TENANTS}
+        selectedDomainId={domainId}
+        selectedTenantId={tenantId}
+        onDomainChange={setDomainId}
+        onTenantChange={setTenantId}
+        onCreateDomain={() => {}}
+        onCreateTenant={() => {}}
+        onOpenDomainSettings={() => {}}
+        onOpenTenantSettings={() => {}}
+      />
+      <p className="text-center text-xs text-muted-foreground">
+        Open the switcher and try the search — it filters domains and tenants
+        at once.
+      </p>
     </div>
   )
 }
@@ -1292,6 +1351,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
     )
   },
   notifications: NotificationsPreview,
+  "domain-tenant-switcher": DomainTenantSwitcherPreview,
   sidebar: () => {
     const groups: NavigationGroup[] = [
       {
