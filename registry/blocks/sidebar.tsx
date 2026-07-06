@@ -382,7 +382,7 @@ export function SidebarNav({
           className={cn(
             "[grid-area:stack] w-full space-y-3 motion-reduce:transition-none",
             "transition-[transform,opacity,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
-            isDrilling && "pointer-events-none opacity-0 blur-[2p x]"
+            isDrilling && "pointer-events-none opacity-0 blur-[2px]"
           )}
           style={{
             transform: isDrilling ? "translateX(-8px)" : "translateX(0)",
@@ -437,7 +437,10 @@ function SidebarGroupTrigger({
   onDrillIn,
 }: SidebarGroupTriggerProps) {
   const Icon = group.icon
-  const active = group.href ? isHrefActive(group.href, activeHref) : false
+  const active = group.href
+    ? isHrefActive(group.href, activeHref) &&
+      !groupHasActiveChild(group, activeHref)
+    : false
   const Trigger = group.href ? "a" : "button"
   return (
     <div className="w-full">
@@ -556,6 +559,10 @@ function groupContainsActive(group: NavigationGroup, activeHref: string): boolea
   return group.items.some((item) => itemContainsActive(item, activeHref))
 }
 
+function groupHasActiveChild(group: NavigationGroup, activeHref: string): boolean {
+  return group.items.some((item) => itemContainsActive(item, activeHref))
+}
+
 function SidebarItem({
   item,
   isCollapsed = false,
@@ -565,7 +572,9 @@ function SidebarItem({
   const Icon = item.icon
   const childItems = item.children ?? []
   const hasChildren = childItems.length > 0
-  const active = isItemActive(item, activeHref)
+  const active =
+    isItemActive(item, activeHref) &&
+    !(hasChildren && childItems.some((c) => itemContainsActive(c, activeHref)))
   const sectionActive =
     hasChildren &&
     (activeHref === item.href || activeHref.startsWith(`${item.href}/`))
