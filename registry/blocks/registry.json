@@ -250,7 +250,7 @@
         "codarise/ui/popover",
         "codarise/ui/skeleton",
         "codarise/ui/tooltip",
-        "codarise/lib/initials"
+        "codarise/ui/initials"
       ],
       "files": [
         {
@@ -295,7 +295,7 @@
         "codarise/ui/scroll-area",
         "codarise/ui/sheet",
         "codarise/ui/tooltip",
-        "codarise/lib/initials"
+        "codarise/ui/initials"
       ],
       "files": [
         {
