@@ -345,6 +345,30 @@
           "type": "registry:block"
         }
       ]
+    },
+    {
+      "name": "project-switcher",
+      "type": "registry:block",
+      "title": "Project Switcher",
+      "description": "A compact project picker for a sidebar / top nav. Combobox trigger shows the current project's avatar + name (or a 'Select Project' fallback); popover opens a searchable Command list of projects with member count + inactive badge, plus a 'View all Projects' action. Renders a loading skeleton while loading and a dashed empty state with a 'Create Project' button when there are no projects. Framework-agnostic and data-driven — no router or project-context coupling. Wire onSelectProject / onViewAllProjects / onCreateProject to your app's navigation + context store. Ported from fe-agentic's ProjectSwitcher, decoupled from @tanstack/react-router + ProjectContext (props + callbacks instead).",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "codarise/ui/project-avatar",
+        "codarise/ui/badge",
+        "codarise/ui/button",
+        "codarise/ui/command",
+        "codarise/ui/empty",
+        "codarise/ui/popover",
+        "codarise/ui/skeleton"
+      ],
+      "files": [
+        {
+          "path": "project-switcher.tsx",
+          "type": "registry:block"
+        }
+      ]
     }
   ]
 }

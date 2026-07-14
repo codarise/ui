@@ -273,7 +273,7 @@ npx shadcn@latest add --yes codarise/ui/loading-state codarise/ui/error-state co
 
 > **No import rewriting needed:** blocks ship with `@/components/ui/...` + `@/lib/...` aliases (consumer-safe, shadcn convention). shadcn installs `registry:block` items into `src/components/<name>` and resolves the aliases against your `components.json` paths automatically. Same-repo `registryDependencies` resolve automatically too — adding `dialog` pulls in `button`, adding `sidebar` pulls in `avatar`/`badge`/`button`/`dropdown-menu`/`sheet`/`tooltip`, etc.
 
-Browse all 67 items: see [`COMPONENTS.md`](./COMPONENTS.md), or run `npx shadcn@latest list codarise/ui`.
+Browse all 73 items: see [`COMPONENTS.md`](./COMPONENTS.md), or run `npx shadcn@latest list codarise/ui`.
 
 ---
 
