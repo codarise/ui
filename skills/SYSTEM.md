@@ -375,7 +375,7 @@ Pinned measurements for components used 2+ times. Reuse, don't reinvent. Full re
   `PageContent`. Router-agnostic.
 - **`model-select`** — popover list + keyboard nav + favorites (localStorage) + optional
   details panel.
-- **`project-avatar`** / **`project-switcher`** — project identity swatch (theme-derived
+- **`tenant-avatar`** / **`project-switcher`** — project identity swatch (theme-derived
   gradient via `project-themes`) + compact sidebar/top-nav picker (combobox trigger,
   searchable `Command` list, member count, inactive badge, loading skeleton, dashed empty
   state). Framework-agnostic: wire `onSelectProject` / `onViewAllProjects` /
@@ -500,12 +500,12 @@ Append-only. One line per decision, newest at the bottom. Format:
   ("one level above parent, or layering is lost").`
 - `[2026-07-03] Sidebar accent — `--sidebar-primary` = chart-1 blue, separate from the AI
   gradient. Sidebar is navigation, not an AI surface. Two color stories, kept distinct.`
-- `[2026-07-07] Project switcher — Ported `project-avatar` (registry:ui) + `project-switcher`
+- `[2026-07-07] Project switcher — Ported `tenant-avatar` (registry:ui) + `project-switcher`
   (registry:block) from fe-agentic. Decoupled from `@tanstack/react-router` + `ProjectContext`:
   no router navigate, no context hooks, no `ProjectResponse` type — props + callbacks
   (`onSelectProject` / `onViewAllProjects` / `onCreateProject`) + a generic `Project`
   (`{ id, name, themeId }`). `themeId` is read flat off the project (consumers map their own
-  `settings.theme.themeId` onto it). `ProjectAvatar` resolves via `project-themes`'
+  `settings.theme.themeId` onto it). `TenantAvatar` resolves via `project-themes`'
   `getThemeById`. Holds the "blocks must be self-contained" rule (pitfall #6).`
 
 ---

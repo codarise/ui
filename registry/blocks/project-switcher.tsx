@@ -19,7 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ProjectAvatar, type Project } from "@/components/ui/project-avatar"
+import { TenantAvatar, type Project } from "@/components/ui/tenant-avatar"
 import { cn } from "@/lib/utils"
 
 export interface ProjectSwitcherProps {
@@ -130,7 +130,7 @@ export function ProjectSwitcher({
           <div className="flex items-center gap-3 line-clamp-1">
             {isProjectContext && currentProject ? (
               <>
-                <ProjectAvatar project={currentProject} size="sm" />
+                <TenantAvatar project={currentProject} size="sm" />
                 <span className="line-clamp-1 truncate">
                   {currentProject.name}
                 </span>
@@ -165,7 +165,7 @@ export function ProjectSwitcher({
                   onSelect={() => handleSelect(project.id)}
                   className="flex items-center space-x-2"
                 >
-                  <ProjectAvatar project={project} size="sm" />
+                  <TenantAvatar project={project} size="sm" />
                   <div className="flex-1 overflow-hidden text-ellipsis">
                     <div className="flex items-center space-x-2">
                       <span className="truncate">{project.name}</span>

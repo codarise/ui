@@ -123,9 +123,9 @@ import {
 } from "../../../registry/ui/popover"
 import { Progress } from "../../../registry/ui/progress"
 import {
-  ProjectAvatar,
+  TenantAvatar,
   type Project,
-} from "../../../registry/ui/project-avatar"
+} from "../../../registry/ui/tenant-avatar"
 import { ScrollArea, ScrollBar } from "../../../registry/ui/scroll-area"
 import {
   Select,
@@ -772,19 +772,19 @@ const MOCK_PROJECTS: Project[] = [
   },
 ]
 
-function ProjectAvatarPreview() {
+function TenantAvatarPreview() {
   const sizes = ["sm", "md", "lg", "xl"] as const
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <Row>
         {MOCK_PROJECTS.slice(0, 4).map((p, i) => (
-          <ProjectAvatar key={p.id} project={p} size={sizes[i]} />
+          <TenantAvatar key={p.id} project={p} size={sizes[i]} />
         ))}
       </Row>
       <Row>
-        <ProjectAvatar project={MOCK_PROJECTS[0]} size="sm" showTooltip />
-        <ProjectAvatar project={MOCK_PROJECTS[1]} size="md" showTooltip />
-        <ProjectAvatar project={{ id: "x", name: "Untitled" }} size="md" />
+        <TenantAvatar project={MOCK_PROJECTS[0]} size="sm" showTooltip />
+        <TenantAvatar project={MOCK_PROJECTS[1]} size="md" showTooltip />
+        <TenantAvatar project={{ id: "x", name: "Untitled" }} size="md" />
       </Row>
     </div>
   )
@@ -1000,7 +1000,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
   ),
   popover: PopoverDemo,
   progress: () => <Progress value={62} className="max-w-xs" />,
-  "project-avatar": ProjectAvatarPreview,
+  "tenant-avatar": TenantAvatarPreview,
   "scroll-area": () => (
     <ScrollArea className="max-h-40 w-full max-w-xs rounded-md border bg-card p-4">
       <div className="flex flex-col gap-2 text-sm">

@@ -43,13 +43,13 @@ Refs are **not** inherited — pin each dependency explicitly if you need fixed 
 
 Standard shadcn primitives plus fe-agentic originals, registered with cross-dependencies and per-item npm `dependencies`.
 
-`accordion` · `alert` · `alert-dialog` · `attachment` · `avatar` · `badge` · `bubble` · `button` · `calendar` · `card` · `chart` · `checkbox` · `collapsible` · `command` · `dialog` · `drawer` · `dropdown-menu` · `empty` · `form` · `input` · `input-group` · `item` · `label` · `message` · `popover` · `progress` · `project-avatar` · `scroll-area` · `select` · `separator` · `sheet` · `skeleton` · `slider` · `sonner` · `spinner` · `switch` · `table` · `tabs` · `textarea` · `tooltip`
+`accordion` · `alert` · `alert-dialog` · `attachment` · `avatar` · `badge` · `bubble` · `button` · `calendar` · `card` · `chart` · `checkbox` · `collapsible` · `command` · `dialog` · `drawer` · `dropdown-menu` · `empty` · `form` · `input` · `input-group` · `item` · `label` · `message` · `popover` · `progress` · `tenant-avatar` · `scroll-area` · `select` · `separator` · `sheet` · `skeleton` · `slider` · `sonner` · `spinner` · `switch` · `table` · `tabs` · `textarea` · `tooltip`
 
 ### Lib (4)
 
 - `utils` — the `cn` class-merge helper (`clsx` + `tailwind-merge`). Standalone consumers can add it; projects bootstrapped via `shadcn init` already have it.
 - `model-colors` — consistent color assignment for AI models. Specific colors for known models (Llama, Mistral, Gemma) and hash-based fallback for unknown ones. Returns hex or Tailwind class.
-- `project-themes` — 40+ named gradient themes (Ocean Blue, Cyberpunk, Aurora Borealis, …) with id, gradient classes, bg hex, icon, and contrast text color. Includes `getRandomTheme`, `getThemeById`, and `themeToSettings` helpers. The `drive-agent` theme uses the polarise-theme AI brand tokens. Used by `bento-card`'s `gradient` prop and `project-avatar`'s `themeId` resolution.
+- `project-themes` — 40+ named gradient themes (Ocean Blue, Cyberpunk, Aurora Borealis, …) with id, gradient classes, bg hex, icon, and contrast text color. Includes `getRandomTheme`, `getThemeById`, and `themeToSettings` helpers. The `drive-agent` theme uses the polarise-theme AI brand tokens. Used by `bento-card`'s `gradient` prop and `tenant-avatar`'s `themeId` resolution.
 - `initials` — `getInitials(name)` helper deriving up to two uppercase initials from a name (e.g. "Felix Höbel" → "FH", "Codarise" → "CO"). Used by `avatar` fallbacks across `sidebar`, `domain-tenant-switcher`, etc. so every component derives initials consistently.
 
 ### Custom primitives (10)

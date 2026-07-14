@@ -355,7 +355,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "codarise/ui/project-avatar",
+        "codarise/ui/tenant-avatar",
         "codarise/ui/badge",
         "codarise/ui/button",
         "codarise/ui/command",

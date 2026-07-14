@@ -26,11 +26,11 @@ export interface Project {
   isActive?: boolean
 }
 
-export type ProjectAvatarSize = "page" | "sm" | "md" | "lg" | "xl"
+export type TenantAvatarSize = "page" | "sm" | "md" | "lg" | "xl"
 
-export interface ProjectAvatarProps {
+export interface TenantAvatarProps {
   project: Project
-  size?: ProjectAvatarSize
+  size?: TenantAvatarSize
   className?: string
   /** Wrap the swatch in a Tooltip showing the project name. */
   showTooltip?: boolean
@@ -38,7 +38,7 @@ export interface ProjectAvatarProps {
   theme?: ProjectTheme
 }
 
-const sizeClasses: Record<ProjectAvatarSize, string> = {
+const sizeClasses: Record<TenantAvatarSize, string> = {
   page: "w-1.5 h-5 rounded-xs mt-1.5",
   sm: "w-6 h-6 rounded-sm",
   md: "w-10 h-10 rounded-md",
@@ -67,24 +67,24 @@ function useProjectTheme(
 }
 
 /**
- * ProjectAvatar — a project's theme-derived swatch.
+ * TenantAvatar — a project's theme-derived swatch.
  *
  * Renders a gradient block (from `project-themes`) sized for inline lists,
  * page headers, or large identity slots. Optionally wraps in a Tooltip with
  * the project name. Framework-agnostic — pass a `Project` ({ id, name, themeId }).
  */
-export function ProjectAvatar({
+export function TenantAvatar({
   project,
   size = "md",
   className,
   showTooltip = false,
   theme,
-}: ProjectAvatarProps) {
+}: TenantAvatarProps) {
   const resolved = useProjectTheme(project, theme)
 
   const avatar = (
     <div
-      data-slot="project-avatar"
+      data-slot="tenant-avatar"
       className={cn(
         "flex shrink-0 items-center justify-center shadow-sm",
         resolved.gradient,
