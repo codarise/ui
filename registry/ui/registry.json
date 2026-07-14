@@ -441,6 +441,25 @@
       ]
     },
     {
+      "name": "tenant-avatar",
+      "type": "registry:ui",
+      "title": "Tenant Avatar",
+      "description": "A project's theme-derived avatar swatch — renders a gradient block (from project-themes) sized for inline lists, page headers, or large identity slots, with an optional tooltip showing the project name. Framework-agnostic — pass a generic Project ({ id, name, themeId }) instead of a domain type. Ported from fe-agentic's TenantAvatar, decoupled from useProjectTheme/ProjectResponse (themeId is read flat off the project).",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "codarise/ui/tooltip",
+        "codarise/ui/project-themes"
+      ],
+      "files": [
+        {
+          "path": "tenant-avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll Area",

@@ -17,7 +17,7 @@ Catalog of every component, block, lib, theme, and font in the codarise-ui (Pola
 
 ## UI primitives
 
-Standard shadcn primitives plus fe-agentic originals. 39 items in `registry/ui/`.
+Standard shadcn primitives plus fe-agentic originals. 40 items in `registry/ui/`.
 
 | Component | Use it for | Notes |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ Standard shadcn primitives plus fe-agentic originals. 39 items in `registry/ui/`
 | `message` | Chat message shell (avatar + header + content + footer) | Framework-agnostic; map your message type to it. See also `chat-message-row`. |
 | `popover` | Floating content from a trigger (pickers, menus) | Radix. |
 | `progress` | Task completion bar | Radix. |
+| `tenant-avatar` | A project's theme-derived avatar swatch (gradient block) | Resolves `project.themeId` via `project-themes` (`getThemeById`); falls back to the first theme. Sizes: `page` (1.5×5 vertical bar) / `sm` / `md` / `lg` / `xl`. Optional tooltip shows the project name. Generic `Project` type (`{ id, name, themeId }`) — no domain coupling. Ported from fe-agentic, decoupled from `useProjectTheme` / `ProjectResponse`. Depends on `tooltip`, `project-themes`. |
 | `scroll-area` | Custom-styled scroll container | Radix. |
 | `select` | Pick one value from a list | Radix + lucide. |
 | `separator` | Visual divider between content | Radix. |
@@ -102,6 +103,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 | `model-card` | Card for an AI model with auto-derived gradient background | Generic — pass badges/metadata/features/footer as ReactNode. Color via `model-colors` or override. Depends on `card`, `model-colors`. |
 | `model-select` | Model picker: popover list, keyboard nav, favorites (localStorage), optional details panel | Generic — uses `ModelOption` (not a domain type). Depends on `badge`, `button`, `label`, `popover`, `tooltip`, `model-colors`. |
 | `upload-dropzone` | Drag & drop file zone with click-to-select | Drag-counter avoids flicker. `compact` / `prominent` variants. Depends on `icon-wrapper`. |
+| `project-switcher` | Compact project picker for a sidebar / top nav | Combobox trigger (avatar + name, or "Select Project" fallback) opens a searchable `Command` list with member count + inactive badge, plus a "View all Projects" action. Loading skeleton + dashed empty state with "Create Project". Framework-agnostic and data-driven — wire `onSelectProject` / `onViewAllProjects` / `onCreateProject` to your router + context store. Ported from fe-agentic, decoupled from `@tanstack/react-router` + `ProjectContext` (props + callbacks instead). Depends on `tenant-avatar`, `badge`, `button`, `command`, `empty`, `popover`, `skeleton`. |
 | `domain-tenant-switcher` | Large popover to switch domains and their tenants from the top nav | Global fuzzy search filters both columns at once (matched tenants are highlighted, their parent domain kept visible). Left column: domains with avatar, role badge (`Owner`/`Domain Admin`/`Member`), settings gear, selected = primary bg + left accent border. Right column: tenants of the selected domain; clicking one switches context and closes the popover. Per-column loading skeletons, error retry, empty states, keyboard nav (↑↓/Enter/Esc), responsive (desktop 50/50, tablet 40/60, mobile stacked). Framework-agnostic — pass `domains` + `tenants` + `onDomainChange`/`onTenantChange`/`onCreate*`/`onOpen*Settings`. Pass a `trigger` render prop to use your own nav selector. Depends on `avatar`, `badge`, `button`, `input`, `popover`, `skeleton`, `tooltip`. |
 
 ---
@@ -112,7 +114,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 | --- | --- | --- |
 | `utils` | `cn()` — merge Tailwind classes (`clsx` + `tailwind-merge`) | Already present in `shadcn init`'d projects. |
 | `model-colors` | Consistent color for AI models | Named colors for Llama/Mistral/Gemma, hash fallback for unknown. Returns hex or Tailwind class. Used by `model-card` + `model-select`. |
-| `project-themes` | 40+ named gradient themes for cards/badges/avatars | Each theme: `id`, `gradient` (Tailwind classes), `bgColorHex`, `icon`, `textColor`. Includes `getRandomTheme`, `getThemeById`, `themeToSettings` helpers. The `drive-agent` theme uses polarise-theme AI brand tokens (`--ai-teal` / `--ai-green`). Used by `bento-card`'s `gradient` prop. |
+| `project-themes` | 40+ named gradient themes for cards/badges/avatars | Each theme: `id`, `gradient` (Tailwind classes), `bgColorHex`, `icon`, `textColor`. Includes `getRandomTheme`, `getThemeById`, `themeToSettings` helpers. The `drive-agent` theme uses polarise-theme AI brand tokens (`--ai-teal` / `--ai-green`). Used by `bento-card`'s `gradient` prop and `tenant-avatar`'s `themeId` resolution. |
 | `initials` | Derive up to two uppercase initials from a name | `getInitials("Felix Höbel") → "FH"`, `getInitials("Codarise") → "CO"`. Shared util so avatar fallbacks in the `sidebar` and `domain-tenant-switcher` derive initials the same way. |
 
 ---
@@ -141,7 +143,7 @@ Composed patterns in `registry/blocks/`. Prefer these over hand-rolling when the
 - **Loading**: blocking → `loading-state`; inline → `spinner` / `skeleton`; AI moment → `sparklespinner`.
 - **Empty / error data**: `empty` for no data, `error-state` for failure (with retry).
 - **Overlay**: confirm action → `alert-dialog`; focus task → `dialog`; mobile → `drawer`; side panel → `sheet`; rich floating → `popover`.
-- **Navigation**: app shell → `sidebar` + `page-layout`; steps → `stepper`; layered views → `tabs`; domain/tenant context switch → `domain-tenant-switcher`.
+- **Navigation**: app shell → `sidebar` + `page-layout`; steps → `stepper`; layered views → `tabs`; domain/tenant context switch → `domain-tenant-switcher`; project context switch → `project-switcher`.
 - **Dashboard grids**: `bento-card` (gradient header + dither + blur blobs) with a `project-themes` gradient id; compose in a responsive grid.
 - **Chat / AI**: message row → `chat-message-row`; bubble → `chat-bubble`; reasoning → `thinking-display`; model picker → `model-select`; model card → `model-card`.
 - **Forms**: `form` + `input`/`textarea`/`select`/`checkbox`/`switch`/`slider`/`calendar`; addons via `input-group`; search via `search-input`.

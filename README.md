@@ -37,21 +37,22 @@ Refs are **not** inherited — pin each dependency explicitly if you need fixed 
 
 ## Available items
 
-67 items across 5 registries.
+73 items across 5 registries.
 
-### UI primitives (39)
+### UI primitives (40)
 
 Standard shadcn primitives plus fe-agentic originals, registered with cross-dependencies and per-item npm `dependencies`.
 
-`accordion` · `alert` · `alert-dialog` · `attachment` · `avatar` · `badge` · `bubble` · `button` · `calendar` · `card` · `chart` · `checkbox` · `collapsible` · `command` · `dialog` · `drawer` · `dropdown-menu` · `empty` · `form` · `input` · `input-group` · `item` · `label` · `message` · `popover` · `progress` · `scroll-area` · `select` · `separator` · `sheet` · `skeleton` · `slider` · `sonner` · `spinner` · `switch` · `table` · `tabs` · `textarea` · `tooltip`
+`accordion` · `alert` · `alert-dialog` · `attachment` · `avatar` · `badge` · `bubble` · `button` · `calendar` · `card` · `chart` · `checkbox` · `collapsible` · `command` · `dialog` · `drawer` · `dropdown-menu` · `empty` · `form` · `input` · `input-group` · `item` · `label` · `message` · `popover` · `progress` · `tenant-avatar` · `scroll-area` · `select` · `separator` · `sheet` · `skeleton` · `slider` · `sonner` · `spinner` · `switch` · `table` · `tabs` · `textarea` · `tooltip`
 
-### Lib (3)
+### Lib (4)
 
 - `utils` — the `cn` class-merge helper (`clsx` + `tailwind-merge`). Standalone consumers can add it; projects bootstrapped via `shadcn init` already have it.
 - `model-colors` — consistent color assignment for AI models. Specific colors for known models (Llama, Mistral, Gemma) and hash-based fallback for unknown ones. Returns hex or Tailwind class.
-- `project-themes` — 40+ named gradient themes (Ocean Blue, Cyberpunk, Aurora Borealis, …) with id, gradient classes, bg hex, icon, and contrast text color. Includes `getRandomTheme`, `getThemeById`, and `themeToSettings` helpers. The `drive-agent` theme uses the polarise-theme AI brand tokens.
+- `project-themes` — 40+ named gradient themes (Ocean Blue, Cyberpunk, Aurora Borealis, …) with id, gradient classes, bg hex, icon, and contrast text color. Includes `getRandomTheme`, `getThemeById`, and `themeToSettings` helpers. The `drive-agent` theme uses the polarise-theme AI brand tokens. Used by `bento-card`'s `gradient` prop and `tenant-avatar`'s `themeId` resolution.
+- `initials` — `getInitials(name)` helper deriving up to two uppercase initials from a name (e.g. "Felix Höbel" → "FH", "Codarise" → "CO"). Used by `avatar` fallbacks across `sidebar`, `domain-tenant-switcher`, etc. so every component derives initials consistently.
 
-### Custom primitives (9)
+### Custom primitives (10)
 
 Polarise-specific UI built on top of the standard set.
 
@@ -64,6 +65,7 @@ Polarise-specific UI built on top of the standard set.
 - `marker` — timeline marker with separator and border variants
 - `stepper` — compact horizontal step progress indicator
 - `search-input` — input with leading search icon
+- `theme-toggle` — light/dark/system theme toggle button
 
 ### Theme (1)
 
@@ -74,7 +76,7 @@ Polarise-specific UI built on top of the standard set.
 - `font-inter` — Inter variable font → `--font-sans`
 - `font-ibm-plex-mono` — IBM Plex Mono font → `--font-mono`
 
-### Blocks (13)
+### Blocks (16)
 
 Composed blocks built on top of the primitives — page layouts, state views, chat patterns, and model-related UI.
 
@@ -91,6 +93,9 @@ Composed blocks built on top of the primitives — page layouts, state views, ch
 - `model-card` — model card with gradient background derived from the model name. Generic — pass badges, metadata, features, and footer as ReactNode. Color auto-derived via `model-colors` or overridable per card
 - `model-select` — model selector with popover list, keyboard navigation, favorites (localStorage), and optional details panel showing pricing, capabilities, and features. Generic — uses `ModelOption` type instead of a domain type. Includes trigger button, model list, and details panel
 - `upload-dropzone` — drag & drop file upload zone with click-to-select. Uses a drag counter to avoid flicker. Supports `compact` and `prominent` variants
+- `domain-tenant-switcher` — two-column domain/tenant context switcher popover: global search + Domains column (avatar, name, role badge, settings gear) and Tenants column (selecting a domain loads its tenants). Per-column loading skeletons, error retry, and empty states. Framework-agnostic — wire `onDomainChange` / `onTenantChange` / `onCreate*` / `onOpen*Settings` to your router + context store
+- `notifications` — notifications system: `NotificationBell` trigger (compact bell or labelled button, unread `Badge`), `NotificationCenter` popover content with per-item read/unread state, "mark all as read" affordance, loading skeleton, and optional "View all/Settings" footer. Framework-agnostic — wire `onMarkAsRead` / `onMarkAllAsRead` / `onNotificationClick` / `onViewAll` to your store
+- `project-switcher` — compact project picker for a sidebar / top nav. Combobox trigger shows the current project's avatar + name; popover opens a searchable Command list with member count + inactive badge, plus a "View all Projects" action. Loading skeleton + dashed empty state with "Create Project". Framework-agnostic — wire `onSelectProject` / `onViewAllProjects` / `onCreateProject` to your router + context store. Ported from fe-agentic, decoupled from `@tanstack/react-router` + `ProjectContext`
 
 ## Development
 
@@ -111,11 +116,11 @@ Registry layout (modular `include` files):
 
 ```
 registry.json                    # root, includes the files below
-registry/ui/registry.json        # 39 UI primitives (standard + fe-agentic originals)
-registry/lib/registry.json       # utils (cn) + model-colors + project-themes
-registry/custom/registry.json    # 9 custom primitives
+registry/ui/registry.json        # 40 UI primitives (standard + fe-agentic originals)
+registry/lib/registry.json       # utils (cn) + model-colors + project-themes + initials
+registry/custom/registry.json    # 10 custom primitives
 registry/theme/registry.json     # polarise-theme + 2 fonts
-registry/blocks/registry.json    # 13 composed blocks
+registry/blocks/registry.json    # 16 composed blocks
 ```
 
 CI runs `typecheck` + `registry validate` + `shadcn build` on every PR (`.github/workflows/registry-validate.yml`).

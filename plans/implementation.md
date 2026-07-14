@@ -11,16 +11,16 @@ The repo is also a **Vite showcase playground** that renders every registered it
 ```
 registry.json                       # Root — name, homepage, includes list
 registry/
-  ui/                               # 39 UI primitives (shadcn standard + fe-agentic originals)
+  ui/                               # 40 UI primitives (shadcn standard + fe-agentic originals)
     registry.json                   # Item entries for this group
     button.tsx, dialog.tsx, ...
-  custom/                           # 9 polarise-specific primitives
+  custom/                           # 10 polarise-specific primitives
     registry.json
     copy-button.tsx, text-shimmer.tsx, ...
-  lib/                              # 3 utility libs
+  lib/                              # 4 utility libs
     registry.json
     utils.ts, model-colors.ts, project-themes.ts
-  blocks/                           # 13 composed blocks
+  blocks/                           # 14 composed blocks
     registry.json
     sidebar.tsx, model-select.tsx, ...
   theme/                            # Theme + fonts (CSS, not TSX)
@@ -271,9 +271,9 @@ npx shadcn@latest list codarise/ui                 # list from CLI
 
 | Registry | Count | Examples |
 |----------|-------|---------|
-| ui | 39 | button, dialog, command, attachment, bubble, message |
-| custom | 9 | copy-button, text-shimmer, icon-wrapper, sparklespinner |
-| lib | 3 | utils (cn), model-colors, project-themes |
-| theme | 1 | polarise-theme (+ 2 fonts) |
-| blocks | 13 | sidebar, model-select, upload-dropzone, thinking-display |
-| **Total** | **67** | |
+| ui | 40 | button, dialog, command, attachment, bubble, message |
+| custom | 10 | copy-button, text-shimmer, icon-wrapper, sparklespinner |
+| lib | 4 | utils (cn), model-colors, project-themes, initials |
+| theme | 3 | polarise-theme (+ 2 fonts) |
+| blocks | 16 | sidebar, model-select, upload-dropzone, thinking-display |
+| **Total** | **73** | |

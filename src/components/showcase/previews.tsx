@@ -122,6 +122,10 @@ import {
   PopoverTrigger,
 } from "../../../registry/ui/popover"
 import { Progress } from "../../../registry/ui/progress"
+import {
+  TenantAvatar,
+  type Project,
+} from "../../../registry/ui/tenant-avatar"
 import { ScrollArea, ScrollBar } from "../../../registry/ui/scroll-area"
 import {
   Select,
@@ -195,6 +199,7 @@ import {
   PageLayout,
   PageSection,
 } from "../../../registry/blocks/page-layout"
+import { ProjectSwitcher } from "../../../registry/blocks/project-switcher"
 import { LoadingState } from "../../../registry/blocks/loading-state"
 import { ThinkingDisplay } from "../../../registry/blocks/thinking-display"
 import { UploadDropzone } from "../../../registry/blocks/upload-dropzone"
@@ -736,6 +741,73 @@ function DomainTenantSwitcherPreview() {
   )
 }
 
+const MOCK_PROJECTS: Project[] = [
+  {
+    id: "atlas",
+    name: "Project Atlas",
+    themeId: "ocean-blue",
+    memberCount: 8,
+    isActive: true,
+  },
+  {
+    id: "nimbus",
+    name: "Nimbus AI",
+    themeId: "cyberpunk",
+    memberCount: 3,
+    isActive: true,
+  },
+  {
+    id: "forge",
+    name: "Forge",
+    themeId: "emerald-green",
+    memberCount: 0,
+    isActive: false,
+  },
+  {
+    id: "quantum",
+    name: "Quantum Labs",
+    themeId: "aurora-borealis",
+    memberCount: 12,
+    isActive: true,
+  },
+]
+
+function TenantAvatarPreview() {
+  const sizes = ["sm", "md", "lg", "xl"] as const
+  return (
+    <div className="flex w-full flex-col items-center gap-6">
+      <Row>
+        {MOCK_PROJECTS.slice(0, 4).map((p, i) => (
+          <TenantAvatar key={p.id} project={p} size={sizes[i]} />
+        ))}
+      </Row>
+      <Row>
+        <TenantAvatar project={MOCK_PROJECTS[0]} size="sm" showTooltip />
+        <TenantAvatar project={MOCK_PROJECTS[1]} size="md" showTooltip />
+        <TenantAvatar project={{ id: "x", name: "Untitled" }} size="md" />
+      </Row>
+    </div>
+  )
+}
+
+function ProjectSwitcherPreview() {
+  const [projectId, setProjectId] = React.useState("atlas")
+  return (
+    <div className="flex w-full max-w-xs flex-col items-center gap-2">
+      <ProjectSwitcher
+        projects={MOCK_PROJECTS}
+        currentProjectId={projectId}
+        onSelectProject={setProjectId}
+        onViewAllProjects={() => {}}
+        onCreateProject={() => {}}
+      />
+      <p className="text-center text-xs text-muted-foreground">
+        Open the switcher and search — picking a project swaps the trigger.
+      </p>
+    </div>
+  )
+}
+
 /**
  * Map of item name → preview component.
  * Items absent from this map render a tasteful placeholder in the showcase.
@@ -928,6 +1000,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
   ),
   popover: PopoverDemo,
   progress: () => <Progress value={62} className="max-w-xs" />,
+  "tenant-avatar": TenantAvatarPreview,
   "scroll-area": () => (
     <ScrollArea className="max-h-40 w-full max-w-xs rounded-md border bg-card p-4">
       <div className="flex flex-col gap-2 text-sm">
@@ -1352,6 +1425,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
   },
   notifications: NotificationsPreview,
   "domain-tenant-switcher": DomainTenantSwitcherPreview,
+  "project-switcher": ProjectSwitcherPreview,
   sidebar: () => {
     const groups: NavigationGroup[] = [
       {

@@ -30,8 +30,8 @@ This is an ongoing paper — it is never "done." It gets more accurate as the sy
 distributes React components, blocks, primitives, a theme, and fonts directly from GitHub
 source. The repo is also a Vite showcase playground rendering every registered item.
 
-**67 items across 5 registries:** 39 UI primitives · 9 custom primitives · 3 lib · 1 theme + 2
-fonts · 13 blocks.
+**73 items across 5 registries:** 40 UI primitives · 10 custom primitives · 4 lib · 1 theme + 2
+fonts · 16 blocks.
 
 The system is **AI-tooling oriented**: the world is agent dashboards, model pickers, chat /
 reasoning surfaces, upload zones, bento dashboards. The look serves that world — not generic SaaS.
@@ -375,6 +375,11 @@ Pinned measurements for components used 2+ times. Reuse, don't reinvent. Full re
   `PageContent`. Router-agnostic.
 - **`model-select`** — popover list + keyboard nav + favorites (localStorage) + optional
   details panel.
+- **`tenant-avatar`** / **`project-switcher`** — project identity swatch (theme-derived
+  gradient via `project-themes`) + compact sidebar/top-nav picker (combobox trigger,
+  searchable `Command` list, member count, inactive badge, loading skeleton, dashed empty
+  state). Framework-agnostic: wire `onSelectProject` / `onViewAllProjects` /
+  `onCreateProject`. Ported from fe-agentic, decoupled from router + `ProjectContext`.
 
 ### Controls: native → primitive → hand-roll
 
@@ -495,6 +500,13 @@ Append-only. One line per decision, newest at the bottom. Format:
   ("one level above parent, or layering is lost").`
 - `[2026-07-03] Sidebar accent — `--sidebar-primary` = chart-1 blue, separate from the AI
   gradient. Sidebar is navigation, not an AI surface. Two color stories, kept distinct.`
+- `[2026-07-07] Project switcher — Ported `tenant-avatar` (registry:ui) + `project-switcher`
+  (registry:block) from fe-agentic. Decoupled from `@tanstack/react-router` + `ProjectContext`:
+  no router navigate, no context hooks, no `ProjectResponse` type — props + callbacks
+  (`onSelectProject` / `onViewAllProjects` / `onCreateProject`) + a generic `Project`
+  (`{ id, name, themeId }`). `themeId` is read flat off the project (consumers map their own
+  `settings.theme.themeId` onto it). `TenantAvatar` resolves via `project-themes`'
+  `getThemeById`. Holds the "blocks must be self-contained" rule (pitfall #6).`
 
 ---
 

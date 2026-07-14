@@ -158,7 +158,7 @@ export function BentoCard({
     >
       <div
         className={cn(
-          "relative -mx-0 -mt-5 w-full flex-1 overflow-hidden rounded-t-lg border-b",
+          "relative -mx-0 -mt-6 w-full flex-1 overflow-hidden rounded-t-lg border-b",
           minHeight
         )}
       >
