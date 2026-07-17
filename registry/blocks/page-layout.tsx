@@ -200,7 +200,7 @@ export function PageContent({
       data-slot="page-content"
       className={cn(
         enterAnimation && [
-          "[&>*]:animate-in [&>*]:fade-in [&>*]:slide-in-from-bottom-2 [&>*]:fill-mode-both",
+          "[&>*]:animate-in [&>*]:fade-in [&>*]:slide-in-from-bottom-2 [&>*]:fill-mode-both [&>*:last-child]:pb-10",
           "[&>*:nth-child(2)]:delay-100",
           "[&>*:nth-child(3)]:delay-200",
           "[&>*:nth-child(4)]:delay-300",
