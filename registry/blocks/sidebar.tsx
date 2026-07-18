@@ -441,6 +441,7 @@ function SidebarGroupTrigger({
   activeHref = "",
   onDrillIn,
 }: SidebarGroupTriggerProps) {
+  const { isMobile, close } = useSidebar()
   const Icon = group.icon
   const active = group.href
     ? isHrefActive(group.href, activeHref) &&
@@ -451,7 +452,10 @@ function SidebarGroupTrigger({
     <div className="w-full">
       <Trigger
         {...(group.href ? { href: group.href } : { type: "button" })}
-        onClick={onDrillIn}
+        onClick={() => {
+          onDrillIn()
+          if (group.href && isMobile) close()
+        }}
         className={cn(
           "group flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 transition-[color,background-color] duration-200",
           "cursor-pointer hover:bg-muted/50 hover:text-accent-foreground",
@@ -574,6 +578,7 @@ function SidebarItem({
   activeHref = "",
   onClick,
 }: SidebarItemProps) {
+  const { isMobile, close } = useSidebar()
   const Icon = item.icon
   const childItems = item.children ?? []
   const hasChildren = childItems.length > 0
@@ -584,11 +589,16 @@ function SidebarItem({
     hasChildren &&
     (activeHref === item.href || activeHref.startsWith(`${item.href}/`))
 
+  const handleClick = () => {
+    onClick?.()
+    if (isMobile) close()
+  }
+
   const content = (
     // NOTE: Uses a plain <a> — replace with your router's <Link> in your app.
     <a
       href={item.href}
-      onClick={onClick}
+      onClick={handleClick}
       className={cn(
         "group flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color] duration-200",
         "hover:bg-muted/50 hover:text-accent-foreground",
