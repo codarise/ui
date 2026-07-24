@@ -191,7 +191,7 @@ export function Sidebar({ children, className }: SidebarProps) {
       className={cn(
         "fixed top-0 left-0 z-40 h-full bg-sidebar",
         "transition-[width,transform] duration-300 ease-in-out",
-        "lg:relative lg:translate-x-0",
+        "lg:relative lg:translate-x-0 hidden lg:block",
         isOpen
           ? "w-72 translate-x-0"
           : "w-16 -translate-x-full lg:translate-x-0",
@@ -236,7 +236,7 @@ export function SidebarHeader({
               variant="ghost"
               size="sm"
               onClick={toggle}
-              className="hidden size-8 sm:block"
+              className="hidden size-8 lg:block"
               aria-label="Collapse sidebar"
             >
               <Layout className="size-4 text-muted-foreground" />
