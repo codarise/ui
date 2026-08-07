@@ -48,6 +48,10 @@
         {
           "path": "attachment.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "attachment-variants.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -98,6 +102,10 @@
         {
           "path": "badge.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "badge-variants.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -113,6 +121,10 @@
       "files": [
         {
           "path": "bubble.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "bubble-variants.ts",
           "type": "registry:ui"
         }
       ]
@@ -444,7 +456,7 @@
       "name": "tenant-avatar",
       "type": "registry:ui",
       "title": "Tenant Avatar",
-      "description": "A project's theme-derived avatar swatch — renders a gradient block (from project-themes) sized for inline lists, page headers, or large identity slots, with an optional tooltip showing the project name. Framework-agnostic — pass a generic Project ({ id, name, themeId }) instead of a domain type. Ported from fe-agentic's TenantAvatar, decoupled from useProjectTheme/ProjectResponse (themeId is read flat off the project).",
+      "description": "A project's theme-derived avatar swatch \u2014 renders a gradient block (from project-themes) sized for inline lists, page headers, or large identity slots, with an optional tooltip showing the project name. Framework-agnostic \u2014 pass a generic Project ({ id, name, themeId }) instead of a domain type. Ported from fe-agentic's TenantAvatar, decoupled from useProjectTheme/ProjectResponse (themeId is read flat off the project).",
       "dependencies": [
         "radix-ui"
       ],

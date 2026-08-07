@@ -101,7 +101,7 @@ function DomainItem({
   onOpenSettings: () => void
 }) {
   return (
-    <li role="none">
+    <li role="none" className="relative">
       <div
         data-slot="domain-item"
         role="option"
@@ -109,7 +109,7 @@ function DomainItem({
         tabIndex={selected ? 0 : -1}
         onClick={onSelect}
         className={cn(
-          "group/domain relative flex cursor-pointer items-center gap-3 rounded-lg py-2 pr-2 pl-3 transition-[color,background-color] duration-150",
+          "group/domain relative flex cursor-pointer items-center gap-3 rounded-lg py-2 pr-12 pl-3 transition-[color,background-color] duration-150",
           "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
           selected
             ? "bg-primary/10"
@@ -147,30 +147,26 @@ function DomainItem({
             {domain.role === "Admin" ? "Domain Admin" : domain.role}
           </Badge>
         </div>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Open settings for ${domain.name}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpenSettings()
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              className={cn(
-                "grid size-8 shrink-0 place-content-center rounded-md text-muted-foreground",
-                "cursor-pointer transition-[color,background-color] duration-150",
-                "hover:bg-background hover:text-foreground",
-                "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-              )}
-            >
-              <Settings className="size-4" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="left">Domain settings</TooltipContent>
-        </Tooltip>
       </div>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Open settings for ${domain.name}`}
+            onClick={onOpenSettings}
+            className={cn(
+              "absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-content-center rounded-md text-muted-foreground",
+              "cursor-pointer transition-[color,background-color] duration-150",
+              "hover:bg-background hover:text-foreground",
+              "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            )}
+          >
+            <Settings className="size-4" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="left">Domain settings</TooltipContent>
+      </Tooltip>
     </li>
   )
 }

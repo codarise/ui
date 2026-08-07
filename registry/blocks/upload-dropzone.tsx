@@ -89,6 +89,8 @@ export function UploadDropzone({
     return (
       <div
         data-slot="upload-dropzone"
+        role="button"
+        tabIndex={0}
         className={cn(
           "flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-10 transition-colors",
           isDragOver
@@ -97,6 +99,12 @@ export function UploadDropzone({
           className
         )}
         onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            handleClick()
+          }
+        }}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
@@ -127,6 +135,8 @@ export function UploadDropzone({
   return (
     <div
       data-slot="upload-dropzone"
+      role="button"
+      tabIndex={0}
       className={cn(
         "flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed p-5 transition-colors",
         isDragOver
@@ -135,6 +145,12 @@ export function UploadDropzone({
         className
       )}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          handleClick()
+        }
+      }}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}

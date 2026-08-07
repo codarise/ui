@@ -1,5 +1,5 @@
 import { Building2, Check, ChevronsUpDown, FolderOpen, Plus } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -66,6 +66,7 @@ export function ProjectSwitcher({
 }: ProjectSwitcherProps) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const listboxId = useId()
 
   const currentProject = currentProjectId
     ? projects.find((p) => p.id === currentProjectId)
@@ -115,6 +116,7 @@ export function ProjectSwitcher({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={listboxId}
           className={cn(
             "flex h-11 w-full cursor-pointer items-center justify-between gap-2",
             "rounded-lg px-3 py-2 text-sm font-medium",
@@ -148,7 +150,7 @@ export function ProjectSwitcher({
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0">
-        <Command>
+        <Command id={listboxId}>
           <CommandInput
             placeholder="Search projects..."
             value={searchQuery}

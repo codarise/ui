@@ -7,6 +7,10 @@ import { cn } from "@/lib/utils"
 import { getModelColor, getModelLabel } from "./helpers"
 import type { ModelOption } from "./types"
 
+function stopPointerDown(e: React.PointerEvent) {
+  e.stopPropagation()
+}
+
 export function FavoriteStarButton({
   modelId,
   isFavorite,
@@ -26,10 +30,6 @@ export function FavoriteStarButton({
     toggleFavorite(modelId)
   }
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    e.stopPropagation()
-  }
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.stopPropagation()
@@ -41,12 +41,12 @@ export function FavoriteStarButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span
+        <button
+          type="button"
           data-slot="favorite-star-button"
-          role="button"
-          tabIndex={0}
+          aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
           onClick={handleClick}
-          onPointerDown={handlePointerDown}
+          onPointerDown={stopPointerDown}
           onKeyDown={handleKeyDown}
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center rounded p-0.5 transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-muted/80",
@@ -60,7 +60,7 @@ export function FavoriteStarButton({
               "transition-transform duration-150"
             )}
           />
-        </span>
+        </button>
       </TooltipTrigger>
       <TooltipContent>
         {favorited ? "Remove from favorites" : "Add to favorites"}

@@ -539,58 +539,60 @@ function NotificationsPreview() {
   )
 }
 
+const SHOWCASE_NAV_GROUPS: NavigationGroup[] = [
+  {
+    title: "Project",
+    icon: LayoutGrid,
+    items: [
+      { name: "Dashboard", href: "/projects/1", icon: LayoutGrid, exact: true },
+      { name: "Agents", href: "/projects/1/agents", icon: Sparkles, badge: "3" },
+      { name: "Members", href: "/projects/1/members", icon: Users },
+    ],
+  },
+  {
+    title: "Settings",
+    icon: Settings,
+    items: [
+      { name: "API Keys", href: "/projects/1/api-keys", icon: Key },
+      { name: "Integrations", href: "/projects/1/integrations", icon: Settings },
+    ],
+  },
+]
+
+const SHOWCASE_STATS = [
+  { label: "Total agents", value: "12" },
+  { label: "Active runs", value: "4" },
+  { label: "Tokens used", value: "1.2M" },
+  { label: "Avg latency", value: "420ms" },
+]
+
+const SHOWCASE_AGENTS = [
+  {
+    name: "research-assistant",
+    model: "llama-3.1-405b",
+    updated: "updated 2h ago",
+    icon: Sparkles,
+    badge: "Active" as const,
+    badgeVariant: "secondary" as const,
+  },
+  {
+    name: "code-reviewer",
+    model: "mistral-medium",
+    updated: "updated 1d ago",
+    icon: Terminal,
+    badge: "Idle" as const,
+    badgeVariant: "outline" as const,
+  },
+]
+
+const TENANT_AVATAR_SIZES = ["sm", "md", "lg", "xl"] as const
+
 /**
  * A realistic app-shell demo combining `sidebar` + `page-layout` + `card`.
  * Showcases PageHeader (back button, title, description, actions),
  * PageSection, and the staggered PageContent enter animation.
  */
 function ShowcaseLayout() {
-  const groups: NavigationGroup[] = [
-    {
-      title: "Project",
-      icon: LayoutGrid,
-      items: [
-        { name: "Dashboard", href: "/projects/1", icon: LayoutGrid, exact: true },
-        { name: "Agents", href: "/projects/1/agents", icon: Sparkles, badge: "3" },
-        { name: "Members", href: "/projects/1/members", icon: Users },
-      ],
-    },
-    {
-      title: "Settings",
-      icon: Settings,
-      items: [
-        { name: "API Keys", href: "/projects/1/api-keys", icon: Key },
-        { name: "Integrations", href: "/projects/1/integrations", icon: Settings },
-      ],
-    },
-  ]
-
-  const stats = [
-    { label: "Total agents", value: "12" },
-    { label: "Active runs", value: "4" },
-    { label: "Tokens used", value: "1.2M" },
-    { label: "Avg latency", value: "420ms" },
-  ]
-
-  const agents = [
-    {
-      name: "research-assistant",
-      model: "llama-3.1-405b",
-      updated: "updated 2h ago",
-      icon: Sparkles,
-      badge: "Active" as const,
-      badgeVariant: "secondary" as const,
-    },
-    {
-      name: "code-reviewer",
-      model: "mistral-medium",
-      updated: "updated 1d ago",
-      icon: Terminal,
-      badge: "Idle" as const,
-      badgeVariant: "outline" as const,
-    },
-  ]
-
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border">
       <SidebarProvider defaultOpen>
@@ -604,7 +606,7 @@ function ShowcaseLayout() {
               }
             />
             <ScrollArea className="min-h-0 flex-1">
-              <SidebarNav groups={groups} activeHref="/projects/1/agents" />
+              <SidebarNav groups={SHOWCASE_NAV_GROUPS} activeHref="/projects/1/agents" />
             </ScrollArea>
             <SidebarFooter
               user={{
@@ -644,7 +646,7 @@ function ShowcaseLayout() {
                   description="Activity across all agents this week."
                 >
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {stats.map((s) => (
+                    {SHOWCASE_STATS.map((s) => (
                       <Card key={s.label} className="gap-1 p-3">
                         <p className="text-xs text-muted-foreground">{s.label}</p>
                         <p className="text-lg font-semibold">{s.value}</p>
@@ -658,7 +660,7 @@ function ShowcaseLayout() {
                   description="Recently updated agents in this project."
                 >
                   <div className="grid gap-3">
-                    {agents.map((a) => (
+                    {SHOWCASE_AGENTS.map((a) => (
                       <Card key={a.name} className="gap-0 p-3">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
@@ -773,12 +775,11 @@ const MOCK_PROJECTS: Project[] = [
 ]
 
 function TenantAvatarPreview() {
-  const sizes = ["sm", "md", "lg", "xl"] as const
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <Row>
         {MOCK_PROJECTS.slice(0, 4).map((p, i) => (
-          <TenantAvatar key={p.id} project={p} size={sizes[i]} />
+          <TenantAvatar key={p.id} project={p} size={TENANT_AVATAR_SIZES[i]} />
         ))}
       </Row>
       <Row>
@@ -1176,7 +1177,7 @@ export const previewComponents: Record<string, React.ComponentType> = {
       action={
         <Button variant="link" asChild className="group/link">
           <a href="#">
-            Learn more
+            Learn more about this feature
             <ChevronRight className="size-4 transition-transform duration-200 ease-out group-hover/link:translate-x-0.5" />
           </a>
         </Button>

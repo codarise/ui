@@ -114,7 +114,7 @@ function TenantItem({
   onOpenSettings: () => void
 }) {
   return (
-    <li role="none">
+    <li role="none" className="relative">
       <div
         data-slot="tenant-item"
         role="option"
@@ -122,7 +122,7 @@ function TenantItem({
         tabIndex={selected ? 0 : -1}
         onClick={onSelect}
         className={cn(
-          "group/tenant relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-[color,background-color] duration-150",
+          "group/tenant relative flex cursor-pointer items-center gap-3 rounded-lg pr-12 pl-3 py-2 transition-[color,background-color] duration-150",
           "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
           selected
             ? "bg-primary/10"
@@ -151,30 +151,26 @@ function TenantItem({
             Match
           </span>
         )}
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Open settings for ${tenant.name}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpenSettings()
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              className={cn(
-                "grid size-8 shrink-0 place-content-center rounded-md text-muted-foreground",
-                "cursor-pointer transition-[color,background-color] duration-150",
-                "hover:bg-background hover:text-foreground",
-                "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-              )}
-            >
-              <Settings className="size-4" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="left">Tenant settings</TooltipContent>
-        </Tooltip>
       </div>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Open settings for ${tenant.name}`}
+            onClick={onOpenSettings}
+            className={cn(
+              "absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-content-center rounded-md text-muted-foreground",
+              "cursor-pointer transition-[color,background-color] duration-150",
+              "hover:bg-background hover:text-foreground",
+              "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            )}
+          >
+            <Settings className="size-4" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="left">Tenant settings</TooltipContent>
+      </Tooltip>
     </li>
   )
 }

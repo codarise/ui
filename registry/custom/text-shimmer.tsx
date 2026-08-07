@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useEffect, useCallback } from "react"
+import React, { useRef, useEffect, useCallback } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -59,9 +59,7 @@ export function TextShimmer({
 }: TextShimmerProps) {
   const ref = useRef<HTMLElement>(null)
 
-  const dynamicSpread = useMemo(() => {
-    return children.length * spread
-  }, [children, spread])
+  const dynamicSpread = children.length * spread
 
   const colors = variantColors[variant]
 

@@ -40,7 +40,7 @@ export function useModelSelectorState(
 
   const sortedModels = useMemo(
     () =>
-      [...options].sort((a, b) => {
+      options.toSorted((a, b) => {
         const aFav = isFavorite(a.id)
         const bFav = isFavorite(b.id)
         if (aFav && !bFav) return -1
