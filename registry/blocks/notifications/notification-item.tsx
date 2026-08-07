@@ -14,6 +14,25 @@ import { cn } from "@/lib/utils"
 // Delay in ms before marking as read on hover (prevents marking when scrolling).
 const HOVER_READ_DELAY = 500
 
+/** Maps notification action styles to button variants. */
+function getButtonVariant(
+  style?: NotificationAction["style"]
+): "default" | "secondary" | "destructive" | "outline" | "ghost" {
+  switch (style) {
+    case "primary":
+      return "default"
+    case "destructive":
+      return "destructive"
+    case "outline":
+      return "outline"
+    case "ghost":
+      return "ghost"
+    case "secondary":
+    default:
+      return "secondary"
+  }
+}
+
 /** Icon mapping for action button types. */
 function getActionIcon(type: NotificationAction["type"]) {
   const iconMap: Record<
@@ -122,32 +141,16 @@ export function NotificationItem({
     if (action.type === "external_link" || action.url.startsWith("http")) {
       window.open(action.url, "_blank", "noopener,noreferrer")
     } else if (action.type === "download") {
-      window.open(action.url, "_blank")
+      window.open(action.url, "_blank", "noopener,noreferrer")
     }
     // Internal links are left to the consumer via onActionClick to avoid
     // coupling to any router.
   }
 
-  const getButtonVariant = (
-    style?: NotificationAction["style"]
-  ): "default" | "secondary" | "destructive" | "outline" | "ghost" => {
-    switch (style) {
-      case "primary":
-        return "default"
-      case "destructive":
-        return "destructive"
-      case "outline":
-        return "outline"
-      case "ghost":
-        return "ghost"
-      case "secondary":
-      default:
-        return "secondary"
-    }
-  }
-
   return (
     <div
+      role="button"
+      tabIndex={0}
       className={cn(
         "flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors",
         isUnread ? "bg-background" : "bg-muted/30",
@@ -156,6 +159,12 @@ export function NotificationItem({
         className
       )}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          handleClick()
+        }
+      }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

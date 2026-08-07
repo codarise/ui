@@ -1,6 +1,6 @@
 import type { VariantProps } from "class-variance-authority"
 
-import type { badgeVariants } from "@/components/ui/badge"
+import type { badgeVariants } from "@/components/ui/badge-variants"
 import type { Domain, DomainRole, Tenant } from "./types"
 
 type BadgeVariant = VariantProps<typeof badgeVariants>["variant"]

@@ -2,7 +2,8 @@ import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "./button"
+import { Button } from "./button"
+import { buttonVariants } from "./button-variants"
 import { Spinner } from "./spinner"
 
 function AlertDialog({

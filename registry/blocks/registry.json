@@ -20,7 +20,7 @@
       "name": "bento-card",
       "type": "registry:block",
       "title": "Bento Card",
-      "description": "A bento-style dashboard card with a gradient header (dither + animated blur blobs), icon or custom headerContent, title, description, badge, and optional body. Pass a gradient id from project-themes for the header color. Router-agnostic — use onClick for navigation (e.g. onClick={() => navigate({ to: href })}). Use the `featured` prop for a larger highlight variant.",
+      "description": "A bento-style dashboard card with a gradient header (dither + animated blur blobs), icon or custom headerContent, title, description, badge, and optional body. Pass a gradient id from project-themes for the header color. Router-agnostic \u2014 use onClick for navigation (e.g. onClick={() => navigate({ to: href })}). Use the `featured` prop for a larger highlight variant.",
       "registryDependencies": [
         "codarise/ui/badge",
         "codarise/ui/card",
@@ -79,6 +79,10 @@
         {
           "path": "chat-bubble.tsx",
           "type": "registry:block"
+        },
+        {
+          "path": "chat-bubble-helpers.ts",
+          "type": "registry:block"
         }
       ]
     },
@@ -101,7 +105,7 @@
       "name": "chat-message-row",
       "type": "registry:block",
       "title": "Chat Message Row",
-      "description": "A shared chat row shell that aligns avatar, header, content, and footer. Framework-agnostic — features map their message type to this.",
+      "description": "A shared chat row shell that aligns avatar, header, content, and footer. Framework-agnostic \u2014 features map their message type to this.",
       "registryDependencies": [
         "codarise/ui/message"
       ],
@@ -150,7 +154,7 @@
       "name": "model-card",
       "type": "registry:block",
       "title": "Model Card",
-      "description": "A model card with gradient background derived from the model name. Generic — pass badges, metadata, features, and footer as ReactNode. Color is auto-derived via model-colors util or can be overridden.",
+      "description": "A model card with gradient background derived from the model name. Generic \u2014 pass badges, metadata, features, and footer as ReactNode. Color is auto-derived via model-colors util or can be overridden.",
       "dependencies": [
         "lucide-react"
       ],
@@ -169,7 +173,7 @@
       "name": "model-select",
       "type": "registry:block",
       "title": "Model Select",
-      "description": "A model selector with popover list, keyboard navigation, favorites (localStorage), and optional details panel. Generic — uses ModelOption type instead of a domain type. Color is auto-derived via model-colors. Includes trigger button, model list, and details panel with pricing/features/capabilities.",
+      "description": "A model selector with popover list, keyboard navigation, favorites (localStorage), and optional details panel. Generic \u2014 uses ModelOption type instead of a domain type. Color is auto-derived via model-colors. Includes trigger button, model list, and details panel with pricing/features/capabilities.",
       "dependencies": [
         "lucide-react"
       ],
@@ -238,7 +242,7 @@
       "name": "domain-tenant-switcher",
       "type": "registry:block",
       "title": "Domain / Tenant Switcher",
-      "description": "A large popover switcher for domains and their tenants. Global search filters both lists at once (fuzzy); left column lists domains with avatar, role badge, and settings gear; right column lists tenants of the selected domain. Clicking a tenant switches context and closes the popover. Includes per-column loading skeletons, error retry, empty states, keyboard nav (↑↓/Enter/Esc), and a custom-trigger slot. Framework-agnostic — pass data + callbacks (onDomainChange/onTenantChange/onCreate*/onOpen*Settings).",
+      "description": "A large popover switcher for domains and their tenants. Global search filters both lists at once (fuzzy); left column lists domains with avatar, role badge, and settings gear; right column lists tenants of the selected domain. Clicking a tenant switches context and closes the popover. Includes per-column loading skeletons, error retry, empty states, keyboard nav (\u2191\u2193/Enter/Esc), and a custom-trigger slot. Framework-agnostic \u2014 pass data + callbacks (onDomainChange/onTenantChange/onCreate*/onOpen*Settings).",
       "dependencies": [
         "lucide-react"
       ],
@@ -283,7 +287,7 @@
       "name": "sidebar",
       "type": "registry:block",
       "title": "Sidebar",
-      "description": "Complete sidebar system: provider with localStorage + breakpoint tracking, collapsible shell, header (logo slots), nav (groups + items with active state), footer (User pill with avatar + more-dots affordance + optional notifications bell), mobile sheet, and toggle button. Uses plain <a> tags — swap for your router's Link. Wire up: pass groups + activeHref to SidebarNav, user + menuItems + onLogout + notifications to SidebarFooter. The footer also accepts a notificationsNode slot to drop in a richer notification experience (e.g. the notifications block's NotificationBell) without coupling the sidebar to a specific implementation.",
+      "description": "Complete sidebar system: provider with localStorage + breakpoint tracking, collapsible shell, header (logo slots), nav (groups + items with active state), footer (User pill with avatar + more-dots affordance + optional notifications bell), mobile sheet, and toggle button. Uses plain <a> tags \u2014 swap for your router's Link. Wire up: pass groups + activeHref to SidebarNav, user + menuItems + onLogout + notifications to SidebarFooter. The footer also accepts a notificationsNode slot to drop in a richer notification experience (e.g. the notifications block's NotificationBell) without coupling the sidebar to a specific implementation.",
       "dependencies": [
         "lucide-react"
       ],
@@ -308,7 +312,7 @@
       "name": "notifications",
       "type": "registry:block",
       "title": "Notification Bell",
-      "description": "A self-contained notifications system: NotificationBell (popover trigger with unread badge + new-notification ping), NotificationCenter (grouped Today/Yesterday/Earlier list with mark-all-as-read), NotificationItem (type-aware icon, hover-to-read, action buttons), NotificationEmpty, and helpers. Framework-agnostic and data-driven — pass notifications + unreadCount + onMarkAsRead/onMarkAllAsRead via props (no router/react-query coupling). Wire the bell into the sidebar via SidebarFooter's notificationsNode slot, or use standalone. The compact `icon` variant matches the sidebar footer bell styling.",
+      "description": "A self-contained notifications system: NotificationBell (popover trigger with unread badge + new-notification ping), NotificationCenter (grouped Today/Yesterday/Earlier list with mark-all-as-read), NotificationItem (type-aware icon, hover-to-read, action buttons), NotificationEmpty, and helpers. Framework-agnostic and data-driven \u2014 pass notifications + unreadCount + onMarkAsRead/onMarkAllAsRead via props (no router/react-query coupling). Wire the bell into the sidebar via SidebarFooter's notificationsNode slot, or use standalone. The compact `icon` variant matches the sidebar footer bell styling.",
       "dependencies": [
         "lucide-react"
       ],
@@ -350,7 +354,7 @@
       "name": "project-switcher",
       "type": "registry:block",
       "title": "Project Switcher",
-      "description": "A compact project picker for a sidebar / top nav. Combobox trigger shows the current project's avatar + name (or a 'Select Project' fallback); popover opens a searchable Command list of projects with member count + inactive badge, plus a 'View all Projects' action. Renders a loading skeleton while loading and a dashed empty state with a 'Create Project' button when there are no projects. Framework-agnostic and data-driven — no router or project-context coupling. Wire onSelectProject / onViewAllProjects / onCreateProject to your app's navigation + context store. Ported from fe-agentic's ProjectSwitcher, decoupled from @tanstack/react-router + ProjectContext (props + callbacks instead).",
+      "description": "A compact project picker for a sidebar / top nav. Combobox trigger shows the current project's avatar + name (or a 'Select Project' fallback); popover opens a searchable Command list of projects with member count + inactive badge, plus a 'View all Projects' action. Renders a loading skeleton while loading and a dashed empty state with a 'Create Project' button when there are no projects. Framework-agnostic and data-driven \u2014 no router or project-context coupling. Wire onSelectProject / onViewAllProjects / onCreateProject to your app's navigation + context store. Ported from fe-agentic's ProjectSwitcher, decoupled from @tanstack/react-router + ProjectContext (props + callbacks instead).",
       "dependencies": [
         "lucide-react"
       ],

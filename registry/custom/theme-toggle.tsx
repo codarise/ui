@@ -1,5 +1,5 @@
 import { Monitor, Moon, Sun } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -7,9 +7,18 @@ type ThemeMode = "system" | "light" | "dark"
 
 const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)"
 
-function getSystemTheme(): "light" | "dark" {
-  if (typeof window === "undefined") return "light"
+function subscribeSystemTheme(callback: () => void) {
+  const mediaQuery = window.matchMedia(COLOR_SCHEME_QUERY)
+  mediaQuery.addEventListener("change", callback)
+  return () => mediaQuery.removeEventListener("change", callback)
+}
+
+function getSystemThemeSnapshot(): "light" | "dark" {
   return window.matchMedia(COLOR_SCHEME_QUERY).matches ? "dark" : "light"
+}
+
+function getServerSystemThemeSnapshot(): "light" | "dark" {
+  return "light"
 }
 
 function getInitialTheme(storageKey: string): ThemeMode {
@@ -39,63 +48,25 @@ export function ThemeToggle({
   storageKey = "theme",
 }: ThemeToggleProps) {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme(storageKey))
-  const [mounted, setMounted] = useState(false)
+  const systemTheme = useSyncExternalStore(
+    subscribeSystemTheme,
+    getSystemThemeSnapshot,
+    getServerSystemThemeSnapshot
+  )
 
   useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (!mounted) return
-
-    const effective = theme === "system" ? getSystemTheme() : theme
+    const effective = theme === "system" ? systemTheme : theme
     const root = document.documentElement
     root.classList.remove("light", "dark")
     root.classList.add(effective)
     localStorage.setItem(storageKey, theme)
-  }, [theme, mounted, storageKey])
-
-  useEffect(() => {
-    if (!mounted || theme !== "system") return
-
-    const mediaQuery = window.matchMedia(COLOR_SCHEME_QUERY)
-    const handleChange = () => {
-      const preferred = getSystemTheme()
-      const root = document.documentElement
-      root.classList.remove("light", "dark")
-      root.classList.add(preferred)
-    }
-
-    mediaQuery.addEventListener("change", handleChange)
-    return () => mediaQuery.removeEventListener("change", handleChange)
-  }, [theme, mounted])
+  }, [theme, systemTheme, storageKey])
 
   const isSystem = theme === "system"
-  const isDark =
-    theme === "dark" || (theme === "system" && getSystemTheme() === "dark")
+  const isDark = theme === "dark" || (theme === "system" && systemTheme === "dark")
 
   const toggleLightDark = () =>
     setTheme((current) => (current === "dark" ? "light" : "dark"))
-
-  if (!mounted) {
-    return (
-      <div
-        data-slot="theme-toggle"
-        className={cn("flex items-center gap-1 rounded-md", className)}
-        aria-hidden
-      >
-        <div className="bg-background text-foreground p-2 rounded-md shadow-sm">
-          <Monitor className="size-4" />
-        </div>
-        <div className="text-muted-foreground p-2 rounded-md">
-          <Sun className="size-4" />
-        </div>
-        <div className="text-muted-foreground p-2 rounded-md">
-          <Moon className="size-4" />
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div

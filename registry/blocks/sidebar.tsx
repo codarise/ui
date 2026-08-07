@@ -11,6 +11,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentType,
@@ -155,13 +156,16 @@ export function SidebarProvider({
     localStorage.setItem(storageKey, JSON.stringify(isOpen))
   }, [isOpen, storageKey])
 
-  const value: SidebarContextValue = {
-    isOpen,
-    isMobile,
-    toggle: () => setIsOpen((v) => !v),
-    close: () => setIsOpen(false),
-    open: () => setIsOpen(true),
-  }
+  const value = useMemo<SidebarContextValue>(
+    () => ({
+      isOpen,
+      isMobile,
+      toggle: () => setIsOpen((v) => !v),
+      close: () => setIsOpen(false),
+      open: () => setIsOpen(true),
+    }),
+    [isOpen, isMobile]
+  )
 
   return (
     <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>
@@ -291,34 +295,37 @@ export function SidebarNav({
   className,
 }: SidebarNavProps) {
   const { isOpen } = useSidebar()
-  const groupsRef = useRef(groups)
-  groupsRef.current = groups
   const [drilledGroup, setDrilledGroup] = useState<number | null>(() => {
     if (!activeHref) return null
     const idx = groups.findIndex((group) => groupContainsActive(group, activeHref))
     return idx === -1 ? null : idx
   })
+  const [prevActiveHref, setPrevActiveHref] = useState(activeHref)
+  const [prevGroups, setPrevGroups] = useState(groups)
   const [exitingGroup, setExitingGroup] = useState<number | null>(null)
-  const [userInteracted, setUserInteracted] = useState(false)
+  const userInteractedRef = useRef(false)
   const isCollapsed = !isOpen
 
-  useEffect(() => {
-    if (userInteracted || !activeHref) return
-    const idx = groupsRef.current.findIndex((group) => groupContainsActive(group, activeHref))
-    setDrilledGroup((current) => (idx === -1 ? current : idx))
-  }, [activeHref, userInteracted])
+  if (prevActiveHref !== activeHref || prevGroups !== groups) {
+    setPrevActiveHref(activeHref)
+    setPrevGroups(groups)
+    if (!userInteractedRef.current && activeHref) {
+      const idx = groups.findIndex((group) => groupContainsActive(group, activeHref))
+      if (idx !== -1) setDrilledGroup(idx)
+    }
+  }
 
   const handleDrillIn = (index: number) => {
     setExitingGroup(null)
     setDrilledGroup(index)
-    setUserInteracted(true)
+    userInteractedRef.current = true
   }
 
   const handleBack = () => {
     if (drilledGroup === null) return
     setExitingGroup(drilledGroup)
     setDrilledGroup(null)
-    setUserInteracted(true)
+    userInteractedRef.current = true
   }
 
   const handleTransitionEnd = () => {
@@ -344,8 +351,8 @@ export function SidebarNav({
             ))}
           </div>
         ) : null}
-        {groups.map((group, index) => (
-          <div key={`${group.title}-${index}`} className="space-y-1">
+        {groups.map((group) => (
+          <div key={group.title} className="space-y-1">
             {group.items.map((item) => (
               <SidebarItem
                 key={item.href}
@@ -395,7 +402,7 @@ export function SidebarNav({
         >
           {groups.map((group, index) => (
             <SidebarGroupTrigger
-              key={`${group.title}-${index}`}
+              key={group.title}
               group={group}
               activeHref={activeHref}
               onDrillIn={() => handleDrillIn(index)}

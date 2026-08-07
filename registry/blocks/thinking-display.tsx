@@ -49,23 +49,22 @@ export function ThinkingDisplay({
   const activeThinking = active ?? isStreaming
   const blocks = resolveBlocks(thinkingBlocks, content)
   const [isOpen, setIsOpen] = useState(defaultOpen || isStreaming)
+  const [prevIsStreaming, setPrevIsStreaming] = useState(isStreaming)
   const contentRef = useRef<HTMLDivElement>(null)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   const [isNearBottom, setIsNearBottom] = useState(true)
-  const wasStreamingRef = useRef(isStreaming)
   const userToggledRef = useRef(false)
 
   const combinedContent =
     blocks.join("\n\n") || (isStreaming ? "Thinking…" : "")
 
-  useEffect(() => {
-    const started = isStreaming && !wasStreamingRef.current
-    const ended = !isStreaming && wasStreamingRef.current
-    wasStreamingRef.current = isStreaming
-    if (userToggledRef.current) return
-    if (started) setIsOpen(true)
-    else if (ended && autoManageOpen) setIsOpen(false)
-  }, [isStreaming, autoManageOpen])
+  if (prevIsStreaming !== isStreaming) {
+    setPrevIsStreaming(isStreaming)
+    if (!userToggledRef.current) {
+      if (isStreaming) setIsOpen(true)
+      else if (autoManageOpen) setIsOpen(false)
+    }
+  }
 
   useEffect(() => {
     if (contentRef.current && isNearBottom) {

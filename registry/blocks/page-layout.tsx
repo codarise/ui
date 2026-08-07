@@ -4,6 +4,31 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+const maxWidthClasses = {
+  narrow: "max-w-3xl mx-auto",
+  default: "max-w-5xl mx-auto",
+  wide: "max-w-7xl mx-auto",
+  full: "max-w-none",
+}
+
+const paddingClasses = {
+  none: "",
+  sm: "px-4 py-4 sm:px-6",
+  default: "px-4 py-6 sm:px-6 lg:px-10",
+}
+
+const sectionSpacingClasses = {
+  sm: "mb-6",
+  md: "mb-8 sm:mb-10",
+  lg: "mb-10 sm:mb-12 lg:mb-16",
+}
+
+const contentSpacingClasses = {
+  sm: "space-y-3",
+  md: "space-y-3 sm:space-y-5",
+  lg: "space-y-5 sm:space-y-8 lg:space-y-10",
+}
+
 interface PageLayoutProps {
   children: ReactNode
   className?: string
@@ -17,19 +42,6 @@ export function PageLayout({
   maxWidth = "default",
   padding = "default",
 }: PageLayoutProps) {
-  const maxWidthClasses = {
-    narrow: "max-w-3xl mx-auto",
-    default: "max-w-5xl mx-auto",
-    wide: "max-w-7xl mx-auto",
-    full: "max-w-none",
-  }
-
-  const paddingClasses = {
-    none: "",
-    sm: "px-4 py-4 sm:px-6",
-    default: "px-4 py-6 sm:px-6 lg:px-10",
-  }
-
   return (
     <div
       data-slot="page-layout"
@@ -148,14 +160,8 @@ export function PageSection({
   className,
   spacing = "md",
 }: PageSectionProps) {
-  const spacingClasses = {
-    sm: "mb-6",
-    md: "mb-8 sm:mb-10",
-    lg: "mb-10 sm:mb-12 lg:mb-16",
-  }
-
   return (
-    <section data-slot="page-section" className={cn(spacingClasses[spacing], className)}>
+    <section data-slot="page-section" className={cn(sectionSpacingClasses[spacing], className)}>
       {(title || description) && (
         <div className="mb-4 sm:mb-6">
           {title && (
@@ -189,12 +195,6 @@ export function PageContent({
   spacing = "md",
   enterAnimation = true,
 }: PageContentProps) {
-  const spacingClasses = {
-    sm: "space-y-3",
-    md: "space-y-3 sm:space-y-5",
-    lg: "space-y-5 sm:space-y-8 lg:space-y-10",
-  }
-
   return (
     <div
       data-slot="page-content"
@@ -207,7 +207,7 @@ export function PageContent({
           "[&>*:nth-child(5)]:delay-400",
           "[&>*:nth-child(6)]:delay-500",
         ],
-        spacingClasses[spacing],
+        contentSpacingClasses[spacing],
         className
       )}
     >

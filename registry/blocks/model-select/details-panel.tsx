@@ -93,8 +93,8 @@ export function ModelDetailsPanel({
         {option.capabilities && option.capabilities.length > 0 && (
           <DetailRow icon={Cpu} label="Specs">
             <div className="flex flex-wrap gap-1">
-              {option.capabilities.map((cap, i) => (
-                <Badge key={i} variant="secondary" className="text-xs">
+              {option.capabilities.map((cap) => (
+                <Badge key={cap} variant="secondary" className="text-xs">
                   {cap}
                 </Badge>
               ))}
@@ -126,10 +126,10 @@ export function ModelDetailsPanel({
         {option.features && option.features.length > 0 && (
           <DetailRow icon={Wrench} label="Features">
             <div className="flex flex-wrap gap-1">
-              {option.features.map((feat, i) => {
+              {option.features.map((feat) => {
                 const FeatIcon = feat.icon
                 return (
-                  <Badge key={i} variant="outline" className="gap-1 px-1.5 text-xs">
+                  <Badge key={feat.label} variant="outline" className="gap-1 px-1.5 text-xs">
                     {FeatIcon && <FeatIcon className="size-3" />}
                     {feat.label}
                   </Badge>

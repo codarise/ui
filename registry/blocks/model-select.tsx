@@ -113,7 +113,7 @@ export function ModelSelect({
                         option={state.previewModel}
                         isFavorite={isFavorite(state.previewModel.id)}
                         onToggleFavorite={toggleFavorite}
-                        className="animate-in duration-200 zoom-in-95 fade-in"
+                        className="animate-in duration-200 zoom-in-95 fade-in [transition:transform,opacity]"
                       />
                     )}
                   </div>

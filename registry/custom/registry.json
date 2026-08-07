@@ -95,6 +95,10 @@
         {
           "path": "marker.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "marker-variants.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -132,7 +136,7 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme Toggle",
-      "description": "A self-contained dark/light/system theme toggle. Persists to localStorage and toggles the .dark/.light class on <html> — works with or without a theme provider. Ported from fe-agentic.",
+      "description": "A self-contained dark/light/system theme toggle. Persists to localStorage and toggles the .dark/.light class on <html> \u2014 works with or without a theme provider. Ported from fe-agentic.",
       "dependencies": [
         "lucide-react"
       ],
